@@ -5,7 +5,7 @@
   <!-- Smart TV support (remote control, fit to screen): does nothing off a TV -->
   <script src="pengame-tv.js"></script>
   <!-- PenGame sign-in gate: does nothing until switched on at pengamepublishing.com -->
-  <script src="https://pengamepublishing.com/pengame-gate.js" data-item="cruising-usa"></script>
+  <script src="https://pengamepublishing.com/pengame-gate.js" data-item="cruising-usa" defer></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050713">
 <meta name="mobile-web-app-capable" content="yes">
@@ -250,6 +250,7 @@ body.is-touch .hud-bottom{bottom:100px}
 }
 /* ---------- phone / touch HUD: keep the road clear */
 .mspeed{display:none}
+#stage canvas.lowgrade{filter:saturate(1.12) contrast(1.05)}
 .pause-toggles{display:none}
 body.is-touch .pause-toggles{display:flex}
 body.is-touch .pause-toggles .btn{flex:1 1 45%;font-size:13px}
@@ -483,7 +484,7 @@ body.is-touch .banner .b3{font-size:11px;margin-top:3px}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" defer></script>
 <script>
 (function(){
 'use strict';
@@ -583,7 +584,7 @@ const persist=()=>store.set('cruising-usa-vr',save);
 const LOWDEV=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|Quest|OculusBrowser|Mobile|Pico/i.test(navigator.userAgent)||(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2;
 function tierFor(g){return g==='low'||g==='high'||g==='ultra'?g:(LOWDEV?'low':'high')}
 let gfxTier=tierFor(save.gfx),gfxLow=gfxTier==='low',gfxUltra=gfxTier==='ultra';
-const prFor=()=>{if(gfxLow)return 1;const el=document.getElementById('stage'),css=Math.max(1,((el&&el.clientWidth)||innerWidth)*((el&&el.clientHeight)||innerHeight)),cap=gfxUltra?3e6:2e6;return Math.max(1,Math.min(window.devicePixelRatio||1,gfxUltra?2:1.5,Math.sqrt(cap/css)))};
+const prFor=()=>{if(gfxLow)return /Quest|OculusBrowser|Pico/i.test(navigator.userAgent)?1:Math.min(window.devicePixelRatio||1,1.25);const el=document.getElementById('stage'),css=Math.max(1,((el&&el.clientWidth)||innerWidth)*((el&&el.clientHeight)||innerHeight)),cap=gfxUltra?4.2e6:2.7e6;return Math.max(1,Math.min(window.devicePixelRatio||1,2,Math.sqrt(cap/css)))};
 
 /* =========================================================
    Route geometry: one continuous highway, 12 courses
@@ -658,7 +659,7 @@ function terrainAt(x,z,wantColor){
    ========================================================= */
 const stage=$('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(prFor());
+renderer.setPixelRatio(prFor());renderer.domElement.classList.toggle('lowgrade',gfxLow);
 renderer.setSize(stage.clientWidth||innerWidth,stage.clientHeight||innerHeight);
 renderer.xr.enabled=true;
 let ctxLost=false,ctxTimer=0;
@@ -672,7 +673,7 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{ctxLost=false;c
   try{setTier(tierFor(save.gfx));POST.reset();REFL.reset();if(sunLight.shadow.map){sunLight.shadow.map=null}applyGfx();envTex=null;refreshEnv();warmShaders();
     const t=document.getElementById('toast');t.textContent='Game restored with '+gfxTier.toUpperCase()+' graphics.';t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>{t.hidden=true},5000)}
   catch(err){console.error(err);ctxNotice('Restoring graphics failed.',true)}},false);
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 renderer.shadowMap.enabled=!gfxLow;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 
@@ -2016,9 +2017,22 @@ let HEADLIGHT=null;const _hl=new THREE.Vector3();
 const assetFiles=["Meshy_AI_Atlanta_brick_commercial_storefront_20261204_texture.glb","Meshy_AI_Atlanta_downtown_office_tower_realistic_20261204_texture.glb","Meshy_AI_black_1960s_classic_lowrider_realistic_20261204_texture.glb","Meshy_AI_black_luxury_performance_SUV_realistic_20261204_texture.glb","Meshy_AI_coastal_lighthouse_realistic_game_ready_20261204_texture.glb","Meshy_AI_coastal_palm_tree_cluster_realistic_game_20261204_texture.glb","Meshy_AI_desert_cactus_cluster_realistic_game_20261204_texture.glb","Meshy_AI_desert_mesa_rock_formation_realistic_20261204_texture.glb","Meshy_AI_layered_sandstone_canyon_cliff_realistic_20261204_texture.glb","Meshy_AI_metallic_blue_exotic_supercar_realistic_20261204_texture.glb","Meshy_AI_Miami_art_deco_hotel_realistic_game_20261204_texture.glb","Meshy_AI_mountain_roadside_lodge_realistic_game_20261204_texture.glb","Meshy_AI_neon_art_deco_storefront_realistic_game_20261204_texture.glb","Meshy_AI_orange_street_racing_coupe_realistic_20261204_texture.glb","Meshy_AI_Pacific_coastal_cliff_realistic_game_20261204_texture.glb","Meshy_AI_red_American_muscle_coupe_realistic_game_20261204_texture.glb","Meshy_AI_Rocky_Mountain_pine_cluster_realistic_20261204_texture.glb","Meshy_AI_rugged_alpine_mountain_rock_realistic_20261204_texture (1).glb","Meshy_AI_silver_futuristic_electric_hypercar_20261204_texture.glb","Meshy_AI_urban_highway_overpass_realistic_game_20261204_texture.glb","assets/fabios_pizzeria.glb","assets/two_story_building.glb"];
 const assetBase='https://ijslywoxulzbienvwoua.supabase.co/storage/v1/object/public/Cruising%20Files/';
 const assetCache=new Map();
+/* HD models are big (Meshy exports carry 2K–4K textures). Loading several at once while the game starts froze phones and Quest
+   and could crash the GPU. Now: nothing loads until the game has been running smoothly for a few seconds, models load one at a time
+   with a breather between them, and every texture is shrunk to what the device can handle. */
+const ASSET_TEX=gfxLow||LOWDEV?1024:gfxUltra?2048:1536;let assetChain=null;
+const assetReady=new Promise(res=>{const t0=performance.now();(function wait(){if(typeof state!=='undefined'&&state!=='loading'&&performance.now()-t0>4000)res();else setTimeout(wait,500)})()});
+function shrinkTextures(root){const seen=new Map();
+  root.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];
+    for(const m of ms)for(const k of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap']){const t=m&&m[k],im=t&&t.image;if(!im)continue;
+      const w=im.width||0,h=im.height||0;if(Math.max(w,h)<=ASSET_TEX){t.anisotropy=Math.min(t.anisotropy||1,4);continue}
+      let cv=seen.get(im);if(!cv){const sc=ASSET_TEX/Math.max(w,h);cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w*sc));cv.height=Math.max(1,Math.round(h*sc));
+        try{cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height)}catch(e){continue}seen.set(im,cv);if(im.close)try{im.close()}catch(_){}}
+      t.image=cv;t.anisotropy=4;t.needsUpdate=true}})}
 function loadAsset(i){
  if(!THREE.GLTFLoader)return Promise.reject(new Error('GLTF loader unavailable'));
- if(!assetCache.has(i))assetCache.set(i,new Promise((resolve,reject)=>new THREE.GLTFLoader().load(assetFiles[i].startsWith('assets/')?assetFiles[i]:assetBase+encodeURIComponent(assetFiles[i]),g=>{if(assetFiles[i].startsWith('assets/'))g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(envTex){m.envMap=envTex;m.envMapIntensity=1.2;m.needsUpdate=true}})}});resolve(g.scene)},undefined,reject)).catch(e=>{assetCache.delete(i);throw e}));
+ if(!assetCache.has(i)){const prev=assetChain||assetReady;const job=prev.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,LOWDEV?1500:700))).then(()=>new Promise((resolve,reject)=>{const to=setTimeout(()=>reject(new Error('HD model timed out')),45000);new THREE.GLTFLoader().load(assetFiles[i].startsWith('assets/')?assetFiles[i]:assetBase+encodeURIComponent(assetFiles[i]),g=>{clearTimeout(to);try{shrinkTextures(g.scene)}catch(e){}if(assetFiles[i].startsWith('assets/'))g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(envTex){m.envMap=envTex;m.envMapIntensity=1.2;m.needsUpdate=true}})}});resolve(g.scene)},undefined,e=>{clearTimeout(to);reject(e)})}));
+  assetChain=job.catch(()=>{});assetCache.set(i,job.catch(e=>{assetCache.delete(i);throw e}))}
  return assetCache.get(i);
 }
 function fitAsset(source,length,car){
@@ -2029,7 +2043,7 @@ function fitAsset(source,length,car){
  const center=b.getCenter(new THREE.Vector3());m.position.sub(new THREE.Vector3(center.x,b.min.y,center.z));root.scale.setScalar(scale);
  return root;
 }
-function assetStatus(message){let el=document.getElementById('asset-status');if(!el){el=document.createElement('div');el.id='asset-status';el.style.cssText='position:fixed;bottom:4px;right:6px;z-index:10000;font:11px sans-serif;color:white;background:#152332cc;padding:4px 8px;pointer-events:none';document.body.appendChild(el);}el.textContent=message;}
+function assetStatus(message){let el=document.getElementById('asset-status');if(!el){el=document.createElement('div');el.id='asset-status';el.style.cssText='position:fixed;bottom:4px;right:6px;z-index:10000;font:11px sans-serif;color:white;background:#152332cc;padding:4px 8px;pointer-events:none';document.body.appendChild(el);}el.textContent=message;el.style.display='';clearTimeout(el._t);if(!/Loading/.test(message))el._t=setTimeout(()=>{el.style.display='none'},4000);}
 function attachAssetCar(car){
  assetStatus('Loading HD vehicle…');
  const ids={gt:13,rally:3,v8:15,hyper:9,hyper3:9,hyper2:18,hyper4:18,sedan:2,van:3};
@@ -2040,7 +2054,7 @@ const assetCourses={PACIFIC:[[14,35],[4,15],[5,9]],MOJAVE:[[6,5],[7,35],[8,42]],
 const assetCourseDone=new Set();
 function updateAssetScenery(){
  const c=clamp(Math.floor(P.s/L),0,NC-1);if(assetCourseDone.has(c))return;assetCourseDone.add(c);
- const items=assetCourses[C[c].key]||[];
+ const items=(assetCourses[C[c].key]||[]).filter(it=>!LOWDEV||gfxUltra||assetFiles[it[0]].startsWith('assets/'));
  (async()=>{for(let j=0;j<items.length;j++){const [i,len,off,face,sd]=items[j];try{const source=await loadAsset(i);for(let k=0;k<2;k++){const s=c*L+250+j*230+k*1000,side=sd||((j+k)%2?1:-1),v=new THREE.Vector3(),rc=new THREE.Vector3();roadPos(s,side*(off||55+len),v);const t=terrainAt(v.x,v.z,false);if(t.water>.5)continue;const m=fitAsset(source,len,false);m.position.set(v.x,t.y,v.z);if(face){roadPos(s,0,rc);m.rotation.y=Math.atan2(rc.x-v.x,rc.z-v.z);}else m.rotation.y=sample(s).h;courseGroups[c].add(m);}}catch(e){console.warn('Optional scenery unavailable',i);}}})();
 }
 function updateAssetCar(){
@@ -2721,7 +2735,7 @@ refreshRadioUI();refreshMusicUI();renderVRSet();$('seatDn').onclick=()=>seatStep
 function gfxLabel(){$('gfxBtn').textContent='▣ GRAPHICS '+(save.gfx==='auto'?'AUTO · ':'')+gfxTier.toUpperCase()}
 function setTier(t){gfxTier=t;gfxLow=t==='low';gfxUltra=t==='ultra'}
 function applyGfx(){
-  renderer.setPixelRatio(prFor());resize();
+  renderer.setPixelRatio(prFor());resize();renderer.domElement.classList.toggle('lowgrade',gfxLow);
   renderer.shadowMap.enabled=!gfxLow;sunLight.castShadow=!gfxLow;POST.on=!gfxLow&&!postAutoOff;
   {const n=shadowRes(),sc=sunLight.shadow.camera,e=gfxUltra?46:38;if(sunLight.shadow.mapSize.x!==n){sunLight.shadow.mapSize.set(n,n);if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null}}sc.left=-e;sc.right=e;sc.top=e;sc.bottom=-e;sc.updateProjectionMatrix()}
   terr.forEach(m=>m.material=terrMat());
@@ -2782,10 +2796,11 @@ $('vrBtn').onclick=()=>{
   AU.init();
   if((!navigator.xr||!xrSupported)&&isTouch){CBV.pick();return}
   if(!navigator.xr||!xrSupported){toast('No VR headset is available to this page. On a Meta Quest, open the game in Meta Quest Browser and press ENTER VR. Some embedded viewers block WebXR; hosting the page on its own site avoids that.',7000);return}
+  try{if(renderer.xr.setFramebufferScaleFactor)renderer.xr.setFramebufferScaleFactor(gfxUltra?1.3:gfxLow?1:1.15)}catch(_){}
   navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']}).then(session=>{
     renderer.xr.setReferenceSpaceType('local');return renderer.xr.setSession(session).then(()=>{
       xrOff.add(camera);camera.position.set(0,0,0);camera.rotation.set(0,0,0);VR.recenterAt=performance.now()+700;if(GP.find()){vrMsg='🎮 '+GP.name().toUpperCase()+' READY';vrMsgT=3}
-      if(renderer.xr.setFoveation)renderer.xr.setFoveation(1);
+      if(renderer.xr.setFoveation)renderer.xr.setFoveation(gfxLow?1:gfxUltra?.3:.5);
       startRun();
       session.addEventListener('end',()=>{if(XRB.seatDirty){XRB.seatDirty=false;persist();renderVRSet()}vrHud.visible=false;vig.visible=false;scene.add(camera);player.cockpit.visible=false;player.body.visible=true;resize();camSnap=true;if(state==='play'||state==='countdown')pauseGame()});
     });
@@ -2925,7 +2940,9 @@ const POST=(()=>{
     void main(){vec2 uv=vUv,cd=uv-.5;float r2=dot(cd*vec2(asp,1.),cd*vec2(asp,1.))/max(asp*asp,1.);
       if(rain>.01)uv+=drops(vUv,time)*rain;
       vec3 col=aa>.5?fxaa(uv):texture2D(tScene,uv).rgb;
-      if(sharp>.01&&aa<.5){vec2 px=1./res;vec3 nb=(texture2D(tScene,uv+vec2(px.x,0.)).rgb+texture2D(tScene,uv-vec2(px.x,0.)).rgb+texture2D(tScene,uv+vec2(0.,px.y)).rgb+texture2D(tScene,uv-vec2(0.,px.y)).rgb)*.25;col=max(col+(col-nb)*sharp,0.);}
+      if(sharp>.01){vec2 px=1./res;vec3 n1=texture2D(tScene,uv+vec2(px.x,0.)).rgb,n2=texture2D(tScene,uv-vec2(px.x,0.)).rgb,n3=texture2D(tScene,uv+vec2(0.,px.y)).rgb,n4=texture2D(tScene,uv-vec2(0.,px.y)).rgb;
+        vec3 mn=min(col,min(min(n1,n2),min(n3,n4))),mx=max(col,max(max(n1,n2),max(n3,n4)));vec3 amp=sqrt(clamp(min(mn,2.-mx)/max(mx,.001),0.,1.));
+        vec3 w=-amp*mix(.125,.2,clamp(sharp,0.,1.));col=clamp((col+(n1+n2+n3+n4)*w)/(1.+4.*w),0.,1.);}
       if(speed>.01){vec3 acc=col;for(int i=1;i<7;i++){acc+=texture2D(tScene,uv-cd*(float(i)/7.)*speed*.09*smoothstep(.02,.35,r2)).rgb;}col=acc/7.;}
       if(ca>.001){vec2 o=cd*ca*r2*.05;col.r=mix(col.r,texture2D(tScene,uv+o).r,.9);col.b=mix(col.b,texture2D(tScene,uv-o).b,.9);}
       col+=texture2D(tBloom,uv).rgb*bloomK;
@@ -2936,6 +2953,8 @@ const POST=(()=>{
         float st=pow(max(1.-abs((uv.y-sun.y)*asp)*40.,0.),3.)*max(1.-abs(uv.x-sun.x)*1.6,0.);col+=f*flare*.35+shaftCol*st*flare*.12;}
       col=col*gain+lift*(1.-col);
       float l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,sat);col=(col-.5)*con+.5;
+      {float mxc=max(col.r,max(col.g,col.b)),mnc=min(col.r,min(col.g,col.b));float vb=.22*(1.-clamp((mxc-mnc)*2.,0.,1.));l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,1.+vb);
+       col=clamp(col,0.,1.);col=mix(col,col*col*(3.-2.*col),.16);}
       col*=1.-vig*smoothstep(.12,.75,r2*2.2);
       col+=(hh(uv*res+fract(time)*61.)-.5)*grain;
       gl_FragColor=vec4(clamp(col,0.,1.),1.);}`,U);
@@ -2968,7 +2987,7 @@ const POST=(()=>{
       api.shaftK=lerp(api.shaftK,vis,Math.min(1,dt*4));
       if(api.shaftK>.01){mShaft.uniforms.t.value=downs[1].texture;mShaft.uniforms.sun.value.set(sv.x*.5+.5,sv.y*.5+.5);pass(mShaft,shaftRT);U.tShaft.value=shaftRT.texture}else U.tShaft.value=blackTex;
       U.shaftK.value=api.shaftK*.65;U.flare.value=api.shaftK*(1-ENV.night*.6);U.sun.value.set(sv.x*.5+.5,sv.y*.5+.5);
-      U.speed.value=speed;U.ca.value=.12+boost*.9+speed*.4;U.time.value+=dt;U.sharp.value=gfxUltra?.42:.22;
+      U.speed.value=speed;U.ca.value=.12+boost*.9+speed*.4;U.time.value+=dt;U.sharp.value=gfxUltra?.85:.65;
       U.rain.value=lerp(U.rain.value,(state==='play'||state==='countdown'||state==='title')?Math.max(wetness,curWeather==='snow'?.35:0):0,Math.min(1,dt*2));
       U.tScene.value=sceneRT.texture;U.tBloom.value=ups[0].texture;
       pass(mFinal,null);
