@@ -79,3 +79,109 @@ Create the app at https://sidequestvr.com → Developer → Add App, then fill i
 `https://github.com/Mrimagemakers/CrusingUSA/raw/main/quest-release/CruisingUSA-Quest-1.0.0.apk`
 
 **Links:** Website https://mrimagemakers.github.io/CrusingUSA/ · Publisher https://pengamepublishing.com
+
+## Copy and paste: SideQuest form fields
+
+**App name**
+```
+Cruising USA
+```
+
+**Package name**
+```
+com.pengamepublishing.cruisingusa
+```
+
+**Version / release notes**
+```
+1.0.0 - First SideQuest release. 12 cross-country courses, races, cruise mode, events, car upgrades, Turn Up Radio, speedometer and maps, Touch controller and Xbox/PlayStation controller support.
+```
+
+**Summary (short description)**
+```
+Race coast to coast across 12 American worlds in VR, from the Pacific Coast to the Alaskan aurora, with rivals, events, upgrades and live radio.
+```
+
+**Full description**
+```
+One road. Twelve American worlds.
+
+Cruising USA is a cross-country driving game that runs from the Pacific Coast through the Redwoods, the Mojave, Monument Valley, the Rockies, the Great Plains, Chicago, Appalachia, Miami, the Bayou and New York, all the way to the Alaskan aurora.
+
+FEATURES
+- Race seven rivals, cruise at your own pace, or take on short events with prizes
+- Level up your driver to unlock faster cars and better upgrades
+- Cockpit, hood and chase views, adjustable seat height, one-button recenter and a comfort vignette
+- Live speedometer, road map and a USA route map
+- Turn Up Radio: 30 live internet radio stations, from synthwave and hip-hop to jazz and country
+- Dynamic weather, day and night along the route
+- Play with Quest Touch controllers or an Xbox / PlayStation controller
+
+CONTROLS (TOUCH CONTROLLERS)
+Right trigger: gas | Left trigger: brake | Thumbstick: steer | Grip: boost
+A: autopilot | B: recenter | X: next radio station | Y: change view
+
+An internet connection is required.
+
+Made by PenGame Publishing, Atlanta, Georgia.
+```
+
+**Tags**
+```
+racing, driving, arcade, cars, road trip, simulation, webxr, seated, gamepad
+```
+
+**Category**
+```
+Racing
+```
+
+**Comfort rating**
+```
+Moderate
+```
+
+**Play style / play area**
+```
+Seated, Standing (stationary)
+```
+
+**Supported input**
+```
+Touch controllers, Gamepad (Xbox / PlayStation)
+```
+
+**Supported headsets**
+```
+Meta Quest 2, Meta Quest 3, Meta Quest 3S, Meta Quest Pro
+```
+
+**Price**
+```
+Free
+```
+
+**Age rating / content**
+```
+Everyone. No violence, no chat, no user-generated content. Optional in-game radio plays live third-party internet radio stations.
+```
+
+**APK download link**
+```
+https://github.com/Mrimagemakers/CrusingUSA/raw/main/quest-release/CruisingUSA-Quest-1.0.0.apk
+```
+
+**Website**
+```
+https://mrimagemakers.github.io/CrusingUSA/
+```
+
+**Publisher / developer**
+```
+PenGame Publishing
+```
+
+**Publisher website**
+```
+https://pengamepublishing.com
+```
