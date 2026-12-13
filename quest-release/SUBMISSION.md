@@ -1,5 +1,7 @@
 # Cruising USA — Meta Horizon Store working draft
 
+SideQuest release: see [SIDEQUEST.md](SIDEQUEST.md) for the signed APK, listing text and media.
+
 ## Listing copy
 
 Take the wheel on a 3D road trip across America. Experience the route from the driver’s seat as the scenery rolls by.
