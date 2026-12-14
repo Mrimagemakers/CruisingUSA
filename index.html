@@ -250,7 +250,7 @@ body.is-touch .hud-bottom{bottom:100px}
 }
 /* ---------- phone / touch HUD: keep the road clear */
 .mspeed{display:none}
-#stage canvas.lowgrade{filter:saturate(1.12) contrast(1.05)}
+
 .pause-toggles{display:none}
 body.is-touch .pause-toggles{display:flex}
 body.is-touch .pause-toggles .btn{flex:1 1 45%;font-size:13px}
@@ -658,7 +658,20 @@ function terrainAt(x,z,wantColor){
    Renderer, scene, camera
    ========================================================= */
 const stage=$('stage');
+/* Colour: ACES filmic flattens colour, so after it add vibrance (lifts muted colours, leaves vivid ones alone) and a gentle
+   midtone contrast curve. Done in the tone-mapping step, so it reaches every graphics level, phones, Quest and VR at no cost. */
+THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 ACESFilmicToneMapping( vec3 color ) {','vec3 ACESFilmicToneMapping_base( vec3 color ) {')+`
+vec3 ACESFilmicToneMapping( vec3 color ) {
+  vec3 c = ACESFilmicToneMapping_base( color );
+  float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+  float mx = max( c.r, max( c.g, c.b ) ), mn = min( c.r, min( c.g, c.b ) );
+  float vib = 0.2 * ( 1.0 - clamp( ( mx - mn ) / max( mx, 0.001 ), 0.0, 1.0 ) );
+  c = mix( vec3( l ), c, 1.08 + vib );
+  vec3 p = sqrt( clamp( c, 0.0, 1.0 ) ); p = mix( p, p * p * ( 3.0 - 2.0 * p ), 0.14 ); c = p * p;
+  return clamp( c, 0.0, 1.0 );
+}`;
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+const ANISO=()=>gfxLow?4:Math.min(16,renderer.capabilities.getMaxAnisotropy()||1);
 renderer.setPixelRatio(prFor());renderer.domElement.classList.toggle('lowgrade',gfxLow);
 renderer.setSize(stage.clientWidth||innerWidth,stage.clientHeight||innerHeight);
 renderer.xr.enabled=true;
@@ -747,7 +760,7 @@ function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,
 function pnoise2(x,y,Px,Py){const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy);
   const mx=v=>((v%Px)+Px)%Px,my=v=>((v%Py)+Py)%Py;
   const a=hash2(mx(ix),my(iy)),b=hash2(mx(ix+1),my(iy)),c=hash2(mx(ix),my(iy+1)),d=hash2(mx(ix+1),my(iy+1));return lerp(lerp(a,b,ux),lerp(c,d,ux),uy)}
-function canvasTex(w,h,draw,repeat){const [c,g]=cvs(w,h);draw(g,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+function canvasTex(w,h,draw,repeat){const [c,g]=cvs(w,h);draw(g,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=ANISO();if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 const ROAD_TILE=48.768; // four 40 ft lane-dash cycles
 function makeRoadMaps(){
   const w=gfxUltra?1024:512,h=gfxUltra?2048:1024,mx=w/((W+SH)*2),my=h/ROAD_TILE,U=lat=>(lat+W+SH)*mx,Y=m=>m*my;
@@ -2953,8 +2966,9 @@ const POST=(()=>{
         float st=pow(max(1.-abs((uv.y-sun.y)*asp)*40.,0.),3.)*max(1.-abs(uv.x-sun.x)*1.6,0.);col+=f*flare*.35+shaftCol*st*flare*.12;}
       col=col*gain+lift*(1.-col);
       float l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,sat);col=(col-.5)*con+.5;
-      {float mxc=max(col.r,max(col.g,col.b)),mnc=min(col.r,min(col.g,col.b));float vb=.22*(1.-clamp((mxc-mnc)*2.,0.,1.));l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,1.+vb);
-       col=clamp(col,0.,1.);col=mix(col,col*col*(3.-2.*col),.16);}
+      {float mxc=max(col.r,max(col.g,col.b)),mnc=min(col.r,min(col.g,col.b));float vb=.1*(1.-clamp((mxc-mnc)*2.,0.,1.));l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,1.+vb);
+       col=clamp(col,0.,1.);col=mix(col,col*col*(3.-2.*col),.12);
+       {float lm=dot(col,vec3(.2126,.7152,.0722));col+=vec3(.022,.008,-.018)*smoothstep(.45,1.,lm)+vec3(-.012,.0,.02)*(1.-smoothstep(0.,.45,lm));}}
       col*=1.-vig*smoothstep(.12,.75,r2*2.2);
       col+=(hh(uv*res+fract(time)*61.)-.5)*grain;
       gl_FragColor=vec4(clamp(col,0.,1.),1.);}`,U);
@@ -3136,7 +3150,7 @@ const HD={base:'https://d8j0ntlcm91z4.cloudfront.net/user_2xqdkXQxcL6UFHjJwLK5dr
     deco:'hf_20261030_232026_efc795ba-9282-4a4f-a2d9-1d1e13ffa8e5.png'},img:{}};
 function hdImg(key){return new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(()=>rej(new Error('timeout')),20000);
   im.onload=()=>{clearTimeout(t);res(im)};im.onerror=()=>{clearTimeout(t);rej(new Error('blocked'))};im.src=HD.base+HD.files[key]})}
-function hdTex(im,rx,ry){const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t}
+function hdTex(im,rx,ry){const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=ANISO();t.needsUpdate=true;return t}
 function hdAvg(im){const [c,g]=cvs(16,16);g.drawImage(im,0,0,16,16);const d=g.getImageData(0,0,16,16).data;let r=0,gg=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];gg+=d[i+1];b+=d[i+2]}const n=d.length/4*255;return new THREE.Vector3(Math.max(.05,r/n),Math.max(.05,gg/n),Math.max(.05,b/n))}
 function hdRoad(im){ // photo asphalt overlaid on the painted road canvas: markings, cracks and tyre wear stay
   const c=ROADMAPS.map.image,g=c.getContext('2d'),mx=c.width/((W+SH)*2),tile=3.6*mx,pat=g.createPattern(im,'repeat');
