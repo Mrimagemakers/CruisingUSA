@@ -6,9 +6,9 @@ Everything needed to list and sideload Cruising USA through SideQuest.
 
 | | |
 |---|---|
-| File | `CruisingUSA-Quest-1.0.0.apk` (in this folder) |
+| File | `CruisingUSA-Quest-1.0.1.apk` (in this folder) |
 | Package name | `com.pengamepublishing.cruisingusa` |
-| Version | 1.0.0 (version code 1) |
+| Version | 1.0.1 (version code 2) |
 | Type | Meta Quest web app (Trusted Web Activity) that opens https://mrimagemakers.github.io/CrusingUSA/ in the Quest browser engine, so WebXR, controllers and updates all come from the live site |
 | Signing certificate SHA-256 | `F8:34:8C:6E:C5:06:BB:B8:C1:44:CF:7F:F2:4F:5C:5D:73:91:9B:14:D1:1B:E7:BE:32:F8:EE:9F:6F:ED:70:A5` |
 | Needs | Internet connection |
@@ -34,7 +34,7 @@ The app opens without an address bar once the root site proves it owns the app. 
 
 1. Turn on Developer Mode for the headset in the Meta Horizon phone app (Menu → Devices → Headset settings → Developer mode).
 2. Connect the Quest to your computer with a USB-C cable, put the headset on and allow USB debugging.
-3. Open SideQuest on the computer, wait for the green dot (top left), then drag `CruisingUSA-Quest-1.0.0.apk` onto the SideQuest window.
+3. Open SideQuest on the computer, wait for the green dot (top left), then drag `CruisingUSA-Quest-1.0.1.apk` onto the SideQuest window.
 4. On the Quest open **Library → Unknown Sources → Cruising USA**.
 
 Check before listing: race start, steering, gas, brake, boost, pause, Enter VR, recenter (B), view change (Y), radio, the map (M or the controller's View button), and an Xbox/PlayStation controller if you have one.
@@ -70,13 +70,13 @@ Create the app at https://sidequestvr.com → Developer → Add App, then fill i
 
 **Age:** Everyone. No chat, no user-generated content. The optional radio streams live third-party stations.
 
-**Images** (in `sidequest-media/`):
+**Images** (in `sidequest-media/`; key art: `quest-icons/keyart-1254.png`, banner: `banner-keyart-1920x1080.png`):
 - App icon: `quest-icons/icon-512.png` (512×512)
 - Cover / banner: `cover-1920x1080.png`
 - Screenshots: `screenshot-*.png` (1920×1080). Captures taken in the headset look better: on the Quest, press the Meta button + trigger to take a screenshot, then find it in the Quest's Pictures folder from SideQuest's file manager.
 
 **Upload:** upload the APK file directly, or paste its download address:
-`https://github.com/Mrimagemakers/CrusingUSA/raw/main/quest-release/CruisingUSA-Quest-1.0.0.apk`
+`https://github.com/Mrimagemakers/CrusingUSA/raw/main/quest-release/CruisingUSA-Quest-1.0.1.apk`
 
 **Links:** Website https://mrimagemakers.github.io/CrusingUSA/ · Publisher https://pengamepublishing.com
 
@@ -94,7 +94,7 @@ com.pengamepublishing.cruisingusa
 
 **Version / release notes**
 ```
-1.0.0 - First SideQuest release. 12 cross-country courses, races, cruise mode, events, car upgrades, Turn Up Radio, speedometer and maps, Touch controller and Xbox/PlayStation controller support.
+1.0.1 - First SideQuest release, with the new Cruising USA key art icon. 12 cross-country courses, races, cruise mode, events, car upgrades, Turn Up Radio, speedometer and maps, Touch controller and Xbox/PlayStation controller support.
 ```
 
 **Summary (short description)**
@@ -168,7 +168,7 @@ Everyone. No violence, no chat, no user-generated content. Optional in-game radi
 
 **APK download link**
 ```
-https://github.com/Mrimagemakers/CrusingUSA/raw/main/quest-release/CruisingUSA-Quest-1.0.0.apk
+https://github.com/Mrimagemakers/CrusingUSA/raw/main/quest-release/CruisingUSA-Quest-1.0.1.apk
 ```
 
 **Website**
