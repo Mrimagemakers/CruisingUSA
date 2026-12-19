@@ -534,10 +534,10 @@ function toast(msg,ms=4200){const t=$('toast');t.textContent=msg;t.hidden=false;
 const COURSES=[
  {key:'PACIFIC',name:'PACIFIC COAST',route:'CA-1',skyTop:0x4a7fd8,skyBot:0xffc39a,fog:0xf0c8a8,sun:0xffe0b0,sunI:1.5,sunEl:.2,sunAz:1.3,hemiS:0xc6dcff,hemiG:0x6d5f45,hemiI:.85,night:.04,g1:0x7e9a4c,g2:0xa7a25c,sh:0xbca57e,water:'right',waterCol:0x2c6f99,elev:12,hill:12,curve:1.0,weather:'clear',snow:0,props:[['palm',3],['pine',2],['oak',2],['rock',3],['shrub',3]],density:1},
  {key:'REDWOOD',name:'REDWOOD FOREST',route:'US-101',skyTop:0x6d8fae,skyBot:0xcfdad8,fog:0xb7c6c0,sun:0xfff1d6,sunI:1.05,sunEl:.5,sunAz:.6,hemiS:0xd7e6ee,hemiG:0x3f4a32,hemiI:.9,night:.08,g1:0x3f5e2f,g2:0x5d7a3a,sh:0x6b5a44,water:'',waterCol:0x2c6f99,elev:32,hill:16,curve:1.2,weather:'fog',snow:0,props:[['redwood',7],['pine',3],['rock',1]],density:1.6},
- {key:'MOJAVE',name:'MOJAVE DESERT',route:'I-40',skyTop:0x2a78e0,skyBot:0xf6e2c0,fog:0xefdcbc,sun:0xffffff,sunI:1.8,sunEl:.75,sunAz:.2,hemiS:0xdfeaff,hemiG:0xb08a5a,hemiI:.9,night:0,g1:0xd9b77e,g2:0xe8cf9a,sh:0xc9a070,water:'',waterCol:0,elev:42,hill:7,curve:.6,weather:'clear',snow:0,props:[['cactus',4],['shrub',5],['rock',4],['butte',.5],['mesa',.25]],density:1},
+ {key:'MOJAVE',name:'MOJAVE DESERT',route:'I-40',skyTop:0x2a78e0,skyBot:0xf6e2c0,fog:0xefdcbc,sun:0xffe6c2,sunI:1.75,sunEl:.42,sunAz:.2,hemiS:0xdfeaff,hemiG:0xb08a5a,hemiI:.9,night:0,g1:0xd9b77e,g2:0xe8cf9a,sh:0xc9a070,water:'',waterCol:0,elev:42,hill:7,curve:.6,weather:'clear',snow:0,props:[['cactus',4],['shrub',5],['rock',4],['butte',.5],['mesa',.25]],density:1},
  {key:'MONUMENT',name:'MONUMENT VALLEY',route:'US-163',skyTop:0x3b6fc2,skyBot:0xffb37a,fog:0xe9ab7c,sun:0xffd2a0,sunI:1.55,sunEl:.16,sunAz:-1.1,hemiS:0xffd7b8,hemiG:0x8a3d1e,hemiI:.85,night:.05,g1:0xb85a2e,g2:0xd07a44,sh:0xc0703f,water:'',waterCol:0,elev:52,hill:6,curve:.7,weather:'clear',snow:0,props:[['mesa',1.3],['butte',1.6],['rock',3],['shrub',3]],density:.9},
- {key:'ROCKIES',name:'ROCKY MOUNTAINS',route:'I-70',skyTop:0x2f62b8,skyBot:0xcfe3f5,fog:0xc4d6e8,sun:0xffffff,sunI:1.5,sunEl:.55,sunAz:2.2,hemiS:0xdbe9ff,hemiG:0x3e4a3a,hemiI:.9,night:0,g1:0x4b6b45,g2:0x6f8a5e,sh:0x7a7468,water:'',waterCol:0,elev:140,hill:30,curve:1.4,weather:'clear',snow:38,props:[['pine',6],['rock',2],['mountain',1.1]],density:1.4},
- {key:'PLAINS',name:'GREAT PLAINS',route:'I-80',skyTop:0x3c86e8,skyBot:0xfff0c8,fog:0xf3e5bf,sun:0xfff4dc,sunI:1.6,sunEl:.6,sunAz:-.4,hemiS:0xe2efff,hemiG:0x8a7a3a,hemiI:.9,night:0,g1:0xd8b84a,g2:0xa9b347,sh:0xb59a5a,water:'',waterCol:0,elev:70,hill:3,curve:.3,weather:'clear',snow:0,props:[['hay',4],['farm',.8],['shrub',1],['oak',.8]],density:.55,turbines:true},
+ {key:'ROCKIES',name:'ROCKY MOUNTAINS',route:'I-70',skyTop:0x2f62b8,skyBot:0xcfe3f5,fog:0xc4d6e8,sun:0xfff0d8,sunI:1.5,sunEl:.42,sunAz:2.2,hemiS:0xdbe9ff,hemiG:0x3e4a3a,hemiI:.9,night:0,g1:0x4b6b45,g2:0x6f8a5e,sh:0x7a7468,water:'',waterCol:0,elev:140,hill:30,curve:1.4,weather:'clear',snow:38,props:[['pine',6],['rock',2],['mountain',1.1]],density:1.4},
+ {key:'PLAINS',name:'GREAT PLAINS',route:'I-80',skyTop:0x3c86e8,skyBot:0xfff0c8,fog:0xf3e5bf,sun:0xffdcae,sunI:1.6,sunEl:.34,sunAz:-.4,hemiS:0xe2efff,hemiG:0x8a7a3a,hemiI:.9,night:0,g1:0xd8b84a,g2:0xa9b347,sh:0xb59a5a,water:'',waterCol:0,elev:70,hill:3,curve:.3,weather:'clear',snow:0,props:[['hay',4],['farm',.8],['shrub',1],['oak',.8]],density:.55,turbines:true},
  {key:'CHICAGO',name:'CHICAGO',route:'LAKE SHORE DR',skyTop:0x24305e,skyBot:0xf08a5d,fog:0x9a6f72,sun:0xff9c6a,sunI:1.0,sunEl:.05,sunAz:-1.6,hemiS:0xb7a6d6,hemiG:0x3a3438,hemiI:.75,night:.55,g1:0x5a6250,g2:0x6a6a5c,sh:0x6a6660,water:'right',waterCol:0x2a4f6e,elev:30,hill:0,curve:.5,weather:'clear',snow:0,props:[['tower',3],['block',4],['oak',1.2]],density:1.1,tall:1},
  {key:'APPALACHIA',name:'APPALACHIA',route:'BLUE RIDGE PKWY',skyTop:0x5d86c4,skyBot:0xf4d9b0,fog:0xd8c3a4,sun:0xffe2b8,sunI:1.4,sunEl:.3,sunAz:.9,hemiS:0xe8dccb,hemiG:0x5a3a22,hemiI:.85,night:.12,g1:0x6f6a32,g2:0x8a5a2a,sh:0x76664e,water:'',waterCol:0,elev:62,hill:22,curve:1.5,weather:'clear',snow:0,props:[['autumnR',2],['autumnO',2],['autumnY',2],['pine',1]],density:1.6},
  {key:'MIAMI',name:'MIAMI',route:'OCEAN DR',skyTop:0x3a3d8f,skyBot:0xff8fb0,fog:0xf4a2b2,sun:0xffb08a,sunI:1.15,sunEl:.07,sunAz:-1.9,hemiS:0xffc6d8,hemiG:0x6a5a5a,hemiI:.85,night:.3,g1:0x9bbf6a,g2:0xe7d7a8,sh:0xe2d2a8,water:'right',waterCol:0x2bb3b8,elev:10,hill:2,curve:.6,weather:'clear',snow:0,props:[['palm',5],['deco',3]],density:1},
@@ -551,6 +551,8 @@ C.forEach(c=>{for(const k of ['skyTop','skyBot','fog','sun','hemiS','hemiG','g1'
 [.35,.6,.08,.25,.4,.45,.4,.4,.3,.75,.3,.12].forEach((v,i)=>C[i].cloud=v);
 ['grassG','grassG',null,'grassD','grassG','grassW','grassG','grassD','grassG','grassG',null,null].forEach((v,i)=>C[i].grass=v);
 C[6].lamps=C[8].lamps=C[10].lamps=true;
+// city streets stay damp and glossy (after-rain look), and Miami's deco fronts glow neon even at dusk
+C.forEach(c=>{c.damp=0;c.neon=0});C[6].damp=.5;C[8].damp=.6;C[10].damp=.65;C[0].damp=.12;C[8].neon=.85;C[6].neon=.35;C[10].neon=.4;
 // colour grade per course: [shadow lift rgb, highlight gain rgb, saturation, contrast]
 const GRADES=[[[0,.01,.03],[1.05,1,.95],1.12,1.06],[[0,.02,.02],[.98,1.03,.97],1.06,1.06],[[.02,.01,0],[1.06,1,.92],1.1,1.1],[[.02,0,0],[1.08,.99,.9],1.15,1.08],
  [[0,.01,.03],[.98,1,1.04],1.1,1.08],[[.02,.015,0],[1.05,1.02,.92],1.1,1.05],[[0,.03,.05],[1.08,.99,.9],1.15,1.1],[[.02,.01,0],[1.06,1,.9],1.18,1.06],
@@ -689,6 +691,8 @@ vec3 ACESFilmicToneMapping( vec3 color ) {
   c = mix( vec3( l ), c, 1.08 + vib );
   vec3 p = sqrt( clamp( c, 0.0, 1.0 ) ); p = mix( p, p * p * ( 3.0 - 2.0 * p ), 0.2 ); c = p * p;
   c = pow( clamp( c, 0.0, 1.0 ), vec3( 1.07 ) ); // filmic toe: richer shadows, highlights kept
+  { float lm = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ); // cinematic split tone: teal shadows, golden highlights
+    c += vec3( -0.028, 0.006, 0.03 ) * ( 1.0 - smoothstep( 0.0, 0.5, lm ) ) + vec3( 0.04, 0.016, -0.03 ) * smoothstep( 0.45, 1.0, lm ); }
   return clamp( c, 0.0, 1.0 );
 }`;
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -1808,7 +1812,7 @@ function buildCar(type,o,premium){
   const mat0=allCarMats.length;
   const D=CAR_DEFS[type],S=SHAPE[type],G=carGeo(type),g=new THREE.Group(),body=new THREE.Group();g.add(body);
   const fin=FINISHES[o.finish||0],base={color:o.paint,metalness:fin[1],roughness:fin[2]};
-  const mk=extra=>paintFX(premium?physMat(Object.assign({clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.9},base,extra)):stdMat(Object.assign({envMapIntensity:.9},base,extra)));
+  const mk=extra=>paintFX(premium?physMat(Object.assign({clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.2},base,extra)):stdMat(Object.assign({envMapIntensity:1.05},base,extra)));
   const paint=mk({});
   const lv={paint:o.paint,accent:o.accent,livery:o.livery,number:o.number,sp:o.sp};
   const hi=!!premium,livR=mk({map:liveryTex(type,lv,false,hi),color:0xffffff}),livL=mk({map:liveryTex(type,lv,true,hi),color:0xffffff}),topMat=D.race?mk({map:topTex(type,lv,hi),color:0xffffff}):paint;
@@ -1998,9 +2002,9 @@ function updateEnv(s,dt){
   edgeLight.color.setHex(0xffdfaf).lerp(new THREE.Color(0x83bdff),ENV.night);
   edgeLight.intensity=gfxLow?0:dim*(.29+.12*ENV.night);
   hemi.intensity*=gfxLow?.85:.74; // less flat fill, so sunlit and shaded sides read apart
-  const ei=ENV.night*1.35;BLD.tower.emissiveIntensity=ei;BLD.block.emissiveIntensity=ei;BLD.deco.emissiveIntensity=ei*.8;
+  const ei=ENV.night*1.35,neon=lerp(A.neon||0,B.neon||0,t);BLD.tower.emissiveIntensity=Math.max(ei,neon*.7);BLD.block.emissiveIntensity=Math.max(ei,neon*.6);BLD.deco.emissiveIntensity=Math.max(ei*.8,neon*1.25);
   auroraU.amt.value=ENV.aurora;
-  roadMat.roughness=lerp(1,.38,wetness);roadMat.metalness=lerp(0,.2,wetness);roadMat.envMapIntensity=.15+wetness*1.2;
+  {const dmp=Math.max(wetness,lerp(A.damp||0,B.damp||0,t)*(1-fogK*.5));roadMat.roughness=lerp(.9,.34,dmp);roadMat.metalness=lerp(0,.2,dmp);roadMat.envMapIntensity=.28+dmp*1.25;}
   skyU.cloud.value=Math.max(lerp(A.cloud,B.cloud,t),wetness*.95,fogK*.8);
   waterMat.color.copy(ENV.water);
   ridgeMat.color.copy(ENV.fog).lerp(ENV.hemiG,.38).lerp(ENV.skyTop,.12).multiplyScalar(1-ENV.night*.55);
@@ -2149,7 +2153,7 @@ addEventListener('pointerdown',()=>AU.init(),{capture:true});addEventListener('k
    ========================================================= */
 let state='title'; // title | garage | countdown | play | pause | end
 let mode=save.mode==='cruise'?'cruise':save.mode==='event'?'event':'race';
-let camMode=0;const CAMS=['CHASE','FAR','COCKPIT'];
+let camRoll=0,camMode=0;const CAMS=['CHASE','FAR','COCKPIT'];
 let autopilot=false;
 let evFinish=null;
 const P={s:20,x:3,v:0,steer:0,lv:0,boost:1,boosting:false,slip:0,shake:0,hitCool:0,apLane:2,slipT:0,padT:0,shieldT:0};
@@ -2624,11 +2628,12 @@ function updateCamera(dt){
     camTarget.set(player.eye.x,player.eye.y-.25,player.eye.z-20);g.localToWorld(camTarget);camera.lookAt(camTarget);
   }else{
     let d=yaw-camYaw;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;camYaw+=d*(camSnap?1:Math.min(1,dt*5));
-    const por=camera.aspect<1,back=cm==='FAR'?15:(por?10.5:8.2),up=cm==='FAR'?5.8:(por?4.1:2.9);
+    const por=camera.aspect<1,back=cm==='FAR'?15:(por?10.5:7.4),up=cm==='FAR'?5.8:(por?4.1:2.25);
     camPos.set(g.position.x+Math.sin(camYaw)*back,g.position.y+up,g.position.z+Math.cos(camYaw)*back);
     if(camSnap)camera.position.copy(camPos);else camera.position.lerp(camPos,1-Math.exp(-dt*9));
     _f.set(-Math.sin(camYaw),0,-Math.cos(camYaw));
-    camTarget.set(g.position.x+_f.x*7,g.position.y+1.3,g.position.z+_f.z*7);camera.lookAt(camTarget);
+    camTarget.set(g.position.x+_f.x*7,g.position.y+1.25,g.position.z+_f.z*7);camera.lookAt(camTarget);
+    if(!renderer.xr.isPresenting&&!CBV.on){camRoll=lerp(camRoll,-(P.steer||0)*.045*Math.min(1,P.v/40),Math.min(1,dt*4));camera.rotateZ(camRoll)}
   }
   if(P.shake>0){camera.position.x+=(Math.random()-.5)*P.shake*.5;camera.position.y+=(Math.random()-.5)*P.shake*.4}
   setFov((camera.aspect<1?82:64)+Math.min(1,P.v/80)*8+(P.boosting?10:0),dt);camSnap=false;
@@ -3133,7 +3138,7 @@ const POST=(()=>{
     grade(A,B,t){const a=GRADES[COURSES.indexOf(A)],b=GRADES[COURSES.indexOf(B)];if(!a||!b)return;
       U.lift.value.set(lerp(a[0][0],b[0][0],t),lerp(a[0][1],b[0][1],t),lerp(a[0][2],b[0][2],t));U.gain.value.set(lerp(a[1][0],b[1][0],t),lerp(a[1][1],b[1][1],t),lerp(a[1][2],b[1][2],t));
       U.sat.value=lerp(a[2],b[2],t)*(1-wetness*.12-fogK*.08);U.con.value=lerp(a[3],b[3],t);
-      const n=ENV.night;U.bloomK.value=lerp(.34,.95,n);mPre.uniforms.thr.value=lerp(.8,.56,n);U.vig.value=lerp(.38,.52,n);
+      const n=ENV.night;U.bloomK.value=lerp(.46,1.0,n);mPre.uniforms.thr.value=lerp(.72,.54,n);U.vig.value=lerp(.38,.52,n);
       U.shaftCol.value.copy(ENV.sun).multiplyScalar((1-n*.7)*(1-Math.max(wetness,fogK)*.65));},
     render(dt,speed,boost){
       renderer.getDrawingBufferSize(bs);if(bs.x!==W0||bs.y!==H0)alloc(bs.x,bs.y);
@@ -3252,7 +3257,7 @@ function frameMain(t){
   updateAssetCar();updateAssetScenery();
   const cw=xr?rig.position:camera.position;sky.position.copy(cw);auroraU.time.value=t*.001;skyU.time.value=t*.001;windU.value=t*.001*(1+wetness*.8);
   if(water.visible){waterNormal.offset.set(water.position.x/34+t*.000012,-water.position.z/34+t*.000007)}
-  TAILGLOW.opacity=.18+ENV.night*.7;HEADGLOW.opacity=ENV.night*.75;LAMPGLOW.opacity=ENV.night*.55;lensMatLamp.color.setScalar(.75+ENV.night*.25);
+  TAILGLOW.opacity=.18+ENV.night*.7;HEADGLOW.opacity=ENV.night*.75;LAMPGLOW.opacity=Math.min(.6,ENV.night*.55+((C[clamp(Math.floor(P.s/L),0,NC-1)]||{}).neon||0)*.3);lensMatLamp.color.setScalar(.75+ENV.night*.25);
   updateWeather(dt,cw.x,cw.y,cw.z,P.v,-Math.sin(player.group.rotation.y),-Math.cos(player.group.rotation.y),curWeather);
   // audio + HUD
   const gr=gearRpm();AU.engine(gr.rpm,inp.gas,P.boosting,state!=='garage'&&state!=='pause'&&state!=='end',wetness,P.v,state==='title');
