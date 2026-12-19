@@ -687,7 +687,8 @@ vec3 ACESFilmicToneMapping( vec3 color ) {
   float mx = max( c.r, max( c.g, c.b ) ), mn = min( c.r, min( c.g, c.b ) );
   float vib = 0.2 * ( 1.0 - clamp( ( mx - mn ) / max( mx, 0.001 ), 0.0, 1.0 ) );
   c = mix( vec3( l ), c, 1.08 + vib );
-  vec3 p = sqrt( clamp( c, 0.0, 1.0 ) ); p = mix( p, p * p * ( 3.0 - 2.0 * p ), 0.14 ); c = p * p;
+  vec3 p = sqrt( clamp( c, 0.0, 1.0 ) ); p = mix( p, p * p * ( 3.0 - 2.0 * p ), 0.2 ); c = p * p;
+  c = pow( clamp( c, 0.0, 1.0 ), vec3( 1.07 ) ); // filmic toe: richer shadows, highlights kept
   return clamp( c, 0.0, 1.0 );
 }`;
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -706,7 +707,7 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{ctxLost=false;c
   try{setTier(tierFor(save.gfx));POST.reset();REFL.reset();if(sunLight.shadow.map){sunLight.shadow.map=null}applyGfx();envTex=null;refreshEnv();warmShaders();
     const t=document.getElementById('toast');t.textContent='Game restored with '+gfxTier.toUpperCase()+' graphics.';t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>{t.hidden=true},5000)}
   catch(err){console.error(err);ctxNotice('Restoring graphics failed.',true)}},false);
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9; // was 1.02: the world read washed out and too bright
 renderer.shadowMap.enabled=!gfxLow;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 
@@ -1984,10 +1985,11 @@ function updateEnv(s,dt){
   wetness=lerp(wetness,curWeather==='rain'?1:0,k);fogK=lerp(fogK,curWeather==='fog'?1:curWeather==='snow'?.45:curWeather==='rain'?.4:0,k);
   if(wetness>.01){ENV.skyTop.lerp(gray,.45*wetness);ENV.skyBot.lerp(gray,.35*wetness);ENV.fog.lerp(gray,.4*wetness)}
   if(fogK>.01){ENV.skyBot.lerp(ENV.fog,fogK*.7)}
+  {const clear=(1-wetness)*(1-fogK);ENV.skyTop.multiplyScalar(1-.1*clear);ENV.skyBot.lerp(ENV.skyTop,.14*clear);ENV.fog.lerp(ENV.skyBot,.1*clear)} // deeper sky, less washed horizon
   const dim=1-.35*wetness-.2*fogK;
   skyU.top.value.copy(ENV.skyTop);skyU.bot.value.copy(ENV.skyBot);skyU.sunCol.value.copy(ENV.sun);skyU.night.value=ENV.night;skyU.haze.value=Math.max(wetness,fogK);
   sunDir.set(Math.cos(ENV.sunEl)*Math.sin(ENV.sunAz),Math.sin(ENV.sunEl),Math.cos(ENV.sunEl)*Math.cos(ENV.sunAz));skyU.sunDir.value.copy(sunDir);
-  scene.fog.color.copy(ENV.fog);scene.fog.near=lerp(70,15,fogK);scene.fog.far=lerp(950,230,fogK)*(gfxUltra?1.3:1);
+  scene.fog.color.copy(ENV.fog);scene.fog.near=lerp(150,15,fogK);scene.fog.far=lerp(1350,230,fogK)*(gfxUltra?1.3:1); // clearer air: less milky haze in clear weather
   renderer.setClearColor(ENV.fog);
   hemi.color.copy(ENV.hemiS);hemi.groundColor.copy(ENV.hemiG);hemi.intensity=ENV.hemiI*dim;
   sunLight.color.copy(ENV.sun);sunLight.intensity=ENV.sunI*dim;
@@ -1995,7 +1997,7 @@ function updateEnv(s,dt){
   bounce.intensity=gfxLow?0:dim*(.18+.09*ENV.night);
   edgeLight.color.setHex(0xffdfaf).lerp(new THREE.Color(0x83bdff),ENV.night);
   edgeLight.intensity=gfxLow?0:dim*(.29+.12*ENV.night);
-  hemi.intensity*=gfxLow?1:.87;
+  hemi.intensity*=gfxLow?.85:.74; // less flat fill, so sunlit and shaded sides read apart
   const ei=ENV.night*1.35;BLD.tower.emissiveIntensity=ei;BLD.block.emissiveIntensity=ei;BLD.deco.emissiveIntensity=ei*.8;
   auroraU.amt.value=ENV.aurora;
   roadMat.roughness=lerp(1,.38,wetness);roadMat.metalness=lerp(0,.2,wetness);roadMat.envMapIntensity=.15+wetness*1.2;
@@ -2215,6 +2217,9 @@ function updateAssetCar(){
  if(!player||!player.assetModel)return;
  const show=state==='title'||state==='garage'||(!player.cockpit.visible&&CAMS[camMode]!=='COCKPIT');
  player.assetModel.visible=show;player.body.visible=!show;
+ // the HD model brings its own tyres: hide the built-in wheels with the built-in body, or the car shows two sets
+ for(const w of player.wheels)if(w.parent)w.parent.visible=!show;
+ if(player.driver)player.driver.visible=!show;
 }
 
 function rebuildPlayer(){
@@ -3106,7 +3111,7 @@ const POST=(()=>{
         for(int i=1;i<5;i++){vec2 q=g+gv*float(i);float w=pow(max(1.-length(vec2(.5)-q)/.72,0.),6.);f+=texture2D(tBloom,clamp(q,0.,1.)).rgb*w*vec3(.75+.1*float(i),.85,1.1-.08*float(i));}
         vec2 hv=normalize(vec2(.5)-g)*.38;float hw=pow(max(1.-length(vec2(.5)-fract(g+hv))/.72,0.),5.);f+=texture2D(tBloom,fract(g+hv)).rgb*hw*vec3(1.,.7,.9)*.55;
         float st=pow(max(1.-abs((uv.y-sun.y)*asp)*40.,0.),3.)*max(1.-abs(uv.x-sun.x)*1.6,0.);col+=f*flare*.35+shaftCol*st*flare*.12;}
-      col=col*gain+lift*(1.-col);
+      col=col*gain+lift*.5*(1.-col);
       float l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,sat);col=(col-.5)*con+.5;
       {float mxc=max(col.r,max(col.g,col.b)),mnc=min(col.r,min(col.g,col.b));float vb=.1*(1.-clamp((mxc-mnc)*2.,0.,1.));l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,1.+vb);
        col=clamp(col,0.,1.);col=mix(col,col*col*(3.-2.*col),.12);
@@ -3128,7 +3133,7 @@ const POST=(()=>{
     grade(A,B,t){const a=GRADES[COURSES.indexOf(A)],b=GRADES[COURSES.indexOf(B)];if(!a||!b)return;
       U.lift.value.set(lerp(a[0][0],b[0][0],t),lerp(a[0][1],b[0][1],t),lerp(a[0][2],b[0][2],t));U.gain.value.set(lerp(a[1][0],b[1][0],t),lerp(a[1][1],b[1][1],t),lerp(a[1][2],b[1][2],t));
       U.sat.value=lerp(a[2],b[2],t)*(1-wetness*.12-fogK*.08);U.con.value=lerp(a[3],b[3],t);
-      const n=ENV.night;U.bloomK.value=lerp(.34,.95,n);mPre.uniforms.thr.value=lerp(.8,.56,n);U.vig.value=lerp(.3,.48,n);
+      const n=ENV.night;U.bloomK.value=lerp(.34,.95,n);mPre.uniforms.thr.value=lerp(.8,.56,n);U.vig.value=lerp(.38,.52,n);
       U.shaftCol.value.copy(ENV.sun).multiplyScalar((1-n*.7)*(1-Math.max(wetness,fogK)*.65));},
     render(dt,speed,boost){
       renderer.getDrawingBufferSize(bs);if(bs.x!==W0||bs.y!==H0)alloc(bs.x,bs.y);
