@@ -540,7 +540,7 @@ const COURSES=[
  {key:'PLAINS',name:'GREAT PLAINS',route:'I-80',skyTop:0x3c86e8,skyBot:0xfff0c8,fog:0xf3e5bf,sun:0xffdcae,sunI:1.6,sunEl:.34,sunAz:-.4,hemiS:0xe2efff,hemiG:0x8a7a3a,hemiI:.9,night:0,g1:0xd8b84a,g2:0xa9b347,sh:0xb59a5a,water:'',waterCol:0,elev:70,hill:3,curve:.3,weather:'clear',snow:0,props:[['hay',4],['farm',.8],['shrub',1],['oak',.8]],density:.55,turbines:true},
  {key:'CHICAGO',name:'CHICAGO',route:'LAKE SHORE DR',skyTop:0x24305e,skyBot:0xf08a5d,fog:0x9a6f72,sun:0xff9c6a,sunI:1.0,sunEl:.05,sunAz:-1.6,hemiS:0xb7a6d6,hemiG:0x3a3438,hemiI:.75,night:.55,g1:0x5a6250,g2:0x6a6a5c,sh:0x6a6660,water:'right',waterCol:0x2a4f6e,elev:30,hill:0,curve:.5,weather:'clear',snow:0,props:[['tower',3],['block',4],['oak',1.2]],density:1.1,tall:1},
  {key:'APPALACHIA',name:'APPALACHIA',route:'BLUE RIDGE PKWY',skyTop:0x5d86c4,skyBot:0xf4d9b0,fog:0xd8c3a4,sun:0xffe2b8,sunI:1.4,sunEl:.3,sunAz:.9,hemiS:0xe8dccb,hemiG:0x5a3a22,hemiI:.85,night:.12,g1:0x6f6a32,g2:0x8a5a2a,sh:0x76664e,water:'',waterCol:0,elev:62,hill:22,curve:1.5,weather:'clear',snow:0,props:[['autumnR',2],['autumnO',2],['autumnY',2],['pine',1]],density:1.6},
- {key:'MIAMI',name:'MIAMI',route:'OCEAN DR',skyTop:0x3a3d8f,skyBot:0xff8fb0,fog:0xf4a2b2,sun:0xffb08a,sunI:1.15,sunEl:.07,sunAz:-1.9,hemiS:0xffc6d8,hemiG:0x6a5a5a,hemiI:.85,night:.3,g1:0x9bbf6a,g2:0xe7d7a8,sh:0xe2d2a8,water:'right',waterCol:0x2bb3b8,elev:10,hill:2,curve:.6,weather:'clear',snow:0,props:[['palm',5],['deco',3]],density:1},
+ {key:'MIAMI',name:'MIAMI',route:'OCEAN DR',skyTop:0x120a33,skyBot:0xff4f8b,fog:0x5b2a66,sun:0xff7ab8,sunI:.32,sunEl:.035,sunAz:-1.9,hemiS:0x9a7ad8,hemiG:0x1f1830,hemiI:.52,night:.86,g1:0x4f6a3e,g2:0x8a7f68,sh:0xb7a88a,water:'right',waterCol:0x1b5a78,elev:10,hill:2,curve:.6,weather:'clear',snow:0,props:[['palm',5],['deco',3]],density:1,neonSigns:true},
  {key:'BAYOU',name:'ATCHAFALAYA BAYOU',route:'I-10',skyTop:0x1d2a3a,skyBot:0x58705c,fog:0x3f5546,sun:0xcfe0c0,sunI:.55,sunEl:.15,sunAz:1.0,hemiS:0x8aa08a,hemiG:0x22281c,hemiI:.7,night:.68,g1:0x3b4a2a,g2:0x2f3d26,sh:0x4a4a3a,water:'both',waterCol:0x2f3b24,elev:7,hill:1,curve:1.1,weather:'rain',snow:0,props:[['cypress',6]],density:1},
  {key:'NEW YORK',name:'NEW YORK',route:'FDR DRIVE',skyTop:0x070b1e,skyBot:0x2a2c55,fog:0x1d2040,sun:0x9fb4ff,sunI:.38,sunEl:.6,sunAz:2.5,hemiS:0x6a72a8,hemiG:0x151520,hemiI:.65,night:.95,g1:0x3a3d44,g2:0x2c2f36,sh:0x3a3a40,water:'left',waterCol:0x1a2433,elev:14,hill:0,curve:.5,weather:'clear',snow:0,props:[['tower',5],['block',3],['oak',.8]],density:1.3,tall:1.45},
  {key:'ALASKA',name:'ALASKA',route:'DALTON HWY',skyTop:0x020812,skyBot:0x103a4a,fog:0x0e2633,sun:0x9ec8ff,sunI:.45,sunEl:.4,sunAz:-2.4,hemiS:0x7fa8c8,hemiG:0x2a3a48,hemiI:.75,night:1,g1:0xdfe8ef,g2:0xc6d3dc,sh:0xb8c2cc,water:'',waterCol:0,elev:60,hill:20,curve:1.0,weather:'snow',snow:0,props:[['snowpine',6],['mountain',1.2],['rock',1]],density:1.2,aurora:true},
@@ -552,7 +552,7 @@ C.forEach(c=>{for(const k of ['skyTop','skyBot','fog','sun','hemiS','hemiG','g1'
 ['grassG','grassG',null,'grassD','grassG','grassW','grassG','grassD','grassG','grassG',null,null].forEach((v,i)=>C[i].grass=v);
 C[6].lamps=C[8].lamps=C[10].lamps=true;
 // city streets stay damp and glossy (after-rain look), and Miami's deco fronts glow neon even at dusk
-C.forEach(c=>{c.damp=0;c.neon=0});C[6].damp=.5;C[8].damp=.6;C[10].damp=.65;C[0].damp=.12;C[8].neon=.85;C[6].neon=.35;C[10].neon=.4;
+C.forEach(c=>{c.damp=0;c.neon=0});C[6].damp=.5;C[8].damp=.8;C[10].damp=.65;C[0].damp=.12;C[8].neon=1;C[6].neon=.35;C[10].neon=.4;
 // colour grade per course: [shadow lift rgb, highlight gain rgb, saturation, contrast]
 const GRADES=[[[0,.01,.03],[1.05,1,.95],1.12,1.06],[[0,.02,.02],[.98,1.03,.97],1.06,1.06],[[.02,.01,0],[1.06,1,.92],1.1,1.1],[[.02,0,0],[1.08,.99,.9],1.15,1.08],
  [[0,.01,.03],[.98,1,1.04],1.1,1.08],[[.02,.015,0],[1.05,1.02,.92],1.1,1.05],[[0,.03,.05],[1.08,.99,.9],1.15,1.1],[[.02,.01,0],[1.06,1,.9],1.18,1.06],
@@ -1377,6 +1377,13 @@ function buildProps(){
     grp.visible=false;
   }
 }
+// Miami neon: pole signs with glowing tubes, halos, and long coloured reflections on the wet road
+const NEON_COLS=[0xff2e88,0x2ee6ff,0xb45cff,0xffb02e];
+const NEON_TUBE=NEON_COLS.map(c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false}));
+const NEON_HALO=NEON_COLS.map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55,toneMapped:false}));
+const NEON_REFL=NEON_COLS.map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7}));
+function neonUpdate(){const c=C[clamp(Math.floor(P.s/L),0,NC-1)],k=c&&c.neonSigns?1:0,dmp=Math.max(wetness,(c&&c.damp)||0);
+  for(const m of NEON_REFL)m.opacity=k*.95*dmp;for(const m of NEON_HALO)m.opacity=.5+.15*Math.sin(performance.now()*.004)}
 // guardrail posts, delineators and city street lamps
 const LAMPGLOW=new THREE.MeshBasicMaterial({map:null,color:0xffc77a,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
 const lensMatLamp=new THREE.MeshBasicMaterial({color:0xfff0d2});
@@ -1390,6 +1397,13 @@ function buildRoadside(){
   const lampGeo=merge([part(CY(.09,.14,10,8),0x5f646b,[0,5,0]),part(BX(2.7,.1,.1),0x5f646b,[-1.3,9.85,0]),part(BX(.75,.16,.38),0x34373c,[-2.55,9.8,0])]);
   const lensGeo=BX(.6,.03,.3);lensGeo.translate(-2.55,9.71,0);
   const poolGeo=new THREE.PlaneGeometry(16,16);poolGeo.rotateX(-Math.PI/2);
+  for(const m of NEON_HALO)m.map=glowTex;for(const m of NEON_REFL)m.map=glowTex;
+  // sign: dark pole + backboard, neon outline and two 'lettering' strokes, a halo card and a road reflection streak
+  const signGeo=merge([part(CY(.12,.16,8.4,8),0x23252b,[0,4.2,0]),part(BX(5.2,2.1,.25),0x15151c,[0,9.4,0])]);
+  const tubeGeo=merge([part(BX(5,.09,.09),0xffffff,[0,10.4,.16]),part(BX(5,.09,.09),0xffffff,[0,8.4,.16]),part(BX(.09,2,.09),0xffffff,[-2.5,9.4,.16]),part(BX(.09,2,.09),0xffffff,[2.5,9.4,.16]),
+    part(BX(3.4,.11,.09),0xffffff,[-.2,9.75,.16]),part(BX(2.2,.11,.09),0xffffff,[.4,9.05,.16]),part(BX(.11,.8,.09),0xffffff,[-1.9,9.4,.16])]);
+  const haloGeo=new THREE.PlaneGeometry(9,5);haloGeo.translate(0,9.4,.3);
+  const reflGeo=new THREE.PlaneGeometry(4.2,30);reflGeo.rotateX(-Math.PI/2);
   for(let c=0;c<NC;c++){
     const grp=courseGroups[c],posts=[],dels=[],lamps=[],pools=[];
     for(let s=c*L+2;s<(c+1)*L;s+=4){const h=sample(s).h;q.setFromAxisAngle(up,h);for(const side of [-1,1]){roadPos(s,side*(RAIL+.12),v);m.compose(v,q,one);posts.push(m.clone())}}
@@ -1397,6 +1411,11 @@ function buildRoadside(){
     if(C[c].lamps)for(let s=c*L+150,k=0;s<(c+1)*L-40;s+=55,k++){const side=k%2?-1:1,h=sample(s).h;q.setFromAxisAngle(up,side>0?h:h+Math.PI);roadPos(s,side*(RAIL+1.3),v);m.compose(v,q,one);lamps.push(m.clone());
       roadPos(s,side*(RAIL+1.3-2.55),v);v.y+=.07;q.setFromAxisAngle(up,h);m.compose(v,q,one);pools.push(m.clone())}
     const mk=(geo,mat,arr,shadow)=>{if(!arr.length)return;const im=new THREE.InstancedMesh(geo,mat,arr.length);arr.forEach((x,i)=>im.setMatrixAt(i,x));im.frustumCulled=false;im.castShadow=!!shadow;grp.add(im)};
+    if(C[c].neonSigns){const signs=[],tubes=NEON_COLS.map(()=>[]),refl=NEON_COLS.map(()=>[]);
+      for(let s=c*L+120,k=0;s<(c+1)*L-60;s+=38+((k*37)%23),k++){const side=k%2?-1:1,h=sample(s).h,col=(k*3+(k>>1))%NEON_COLS.length;
+        q.setFromAxisAngle(up,side>0?h-Math.PI/2:h+Math.PI/2);roadPos(s,side*(RAIL+4.5),v);m.compose(v,q,one);signs.push(m.clone());tubes[col].push(m.clone());
+        q.setFromAxisAngle(up,h);roadPos(s+11,side*(RAIL-2.2),v);v.y+=.06;m.compose(v,q,one);refl[col].push(m.clone())}
+      mk(signGeo,propMat,signs,true);NEON_COLS.forEach((_,i)=>{mk(tubeGeo,NEON_TUBE[i],tubes[i]);mk(haloGeo,NEON_HALO[i],tubes[i]);mk(reflGeo,NEON_REFL[i],refl[i])})}
     mk(postGeo,postMatS,posts,true);mk(delGeo,delMat,dels);mk(refGeo,refMat,dels);
     mk(lampGeo,propMat,lamps,true);mk(lensGeo,lensMatLamp,lamps);mk(poolGeo,LAMPGLOW,pools);
   }
@@ -1795,7 +1814,10 @@ const beamMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blendi
   fragmentShader:'uniform float k;varying vec2 vUv;varying vec3 vN,vV;void main(){float along=pow(vUv.y,2.2);float edge=pow(abs(dot(normalize(vN),normalize(vV))),1.6);gl_FragColor=vec4(vec3(1.,.93,.78)*along*edge*.22*k,1.);}'});
 const beamGeo=(()=>{const g=new THREE.ConeGeometry(2.2,16,18,1,true);g.translate(0,-8,0);g.rotateX(Math.PI/2);return g})();
 const HEADGLOW=new THREE.MeshBasicMaterial({map:glowTex,color:0xfff2d8,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0});
-const NOSHADOW=new Set([TAILGLOW,HEADGLOW,flameMat]);
+const TRAILMAT=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0x000000,side:THREE.DoubleSide,toneMapped:false});
+const TRAILGEO=(()=>{const g=new THREE.BufferGeometry(),w=.09;g.setAttribute('position',new THREE.Float32BufferAttribute([-w,0,0, w,0,0, -w,0,1, w,0,1],3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute([1,.04,.1, 1,.04,.1, 0,0,0, 0,0,0],3));g.setIndex([0,2,1,1,2,3]);return g})();
+const NOSHADOW=new Set([TAILGLOW,HEADGLOW,flameMat,TRAILMAT]);
 const SHARED_MATS=new Set();
 function airfoil(chord,th){const s=new THREE.Shape(),c=chord/2;s.moveTo(c,0);s.splineThru([V2([c*.5,th*.85]),V2([-c*.2,th]),V2([-c,th*.25])]);s.lineTo(-c,0);s.splineThru([V2([-c*.2,-th*.2]),V2([c*.6,-th*.15])]);s.lineTo(c,0);return s}
 
@@ -1921,7 +1943,8 @@ function buildCar(type,o,premium){
   g.rotation.order='YXZ';
   const GLOWM=new Set([TAILGLOW,HEADGLOW]);const hasGlow=o=>{let f=false;o.traverse(c=>{if(c.material&&GLOWM.has(c.material))f=true});return f};
   const detail=body.children.filter(c=>!c.userData.keep&&!hasGlow(c)).concat([driver]);g.traverse(c=>{if(c.geometry&&c.geometry.type==='CircleGeometry'&&c.material===brakeMat)detail.push(c)});
-  const car={detail,lod:false,group:g,body,paint,livR,livL,topMat,accentMat,rim:rimMat,wheels,fronts,glow,flames,driver,stripes:null,eye:new THREE.Vector3(...D.eye),wr:D.wr,len:D.L,type,far:false};
+  const trails=[];for(const sx of [-1,1]){const t=new THREE.Mesh(TRAILGEO,TRAILMAT);t.position.set(sx*(D.hyper?D.W/2-D.pw/2:D.W*.33),D.tail[1],D.L/2+.05);t.scale.z=.01;t.visible=false;t.frustumCulled=false;g.add(t);trails.push(t)}
+  const car={detail,lod:false,group:g,body,paint,livR,livL,topMat,accentMat,rim:rimMat,wheels,fronts,glow,flames,driver,stripes:null,eye:new THREE.Vector3(...D.eye),wr:D.wr,len:D.L,type,far:false,trails};
   car.mats=allCarMats.slice(mat0);car.beams=g.userData.beams||[];
   if(!gfxLow){for(const b of car.beams||[])b.visible=true}
   setGlow(car,o.glow==null?2:o.glow);
@@ -2606,6 +2629,7 @@ function poseCar(car,s,x,slip,steer,v,dt){
   g.position.set(p.x+Math.cos(p.h)*x,p.y,p.z-Math.sin(p.h)*x);
   g.rotation.set(Math.atan(p.dy),p.h+slip,steer*.035*Math.min(1,v/40));
   const spin=v*dt/car.wr;for(const w of car.wheels)w.rotation.x-=spin;for(const f of car.fronts)f.rotation.y=-steer*.38;
+  if(car.trails&&car!==player){const len=ENV.night>.45?Math.min(9,Math.max(0,v-8)*.11):0;for(const t of car.trails){t.visible=len>.2;t.scale.z=Math.max(.01,len)}}
 }
 
 /* =========================================================
@@ -3257,7 +3281,7 @@ function frameMain(t){
   updateAssetCar();updateAssetScenery();
   const cw=xr?rig.position:camera.position;sky.position.copy(cw);auroraU.time.value=t*.001;skyU.time.value=t*.001;windU.value=t*.001*(1+wetness*.8);
   if(water.visible){waterNormal.offset.set(water.position.x/34+t*.000012,-water.position.z/34+t*.000007)}
-  TAILGLOW.opacity=.18+ENV.night*.7;HEADGLOW.opacity=ENV.night*.75;LAMPGLOW.opacity=Math.min(.6,ENV.night*.55+((C[clamp(Math.floor(P.s/L),0,NC-1)]||{}).neon||0)*.3);lensMatLamp.color.setScalar(.75+ENV.night*.25);
+  TAILGLOW.opacity=.18+ENV.night*.7;TRAILMAT.color.setScalar(smooth(.45,.9,ENV.night)*.85);neonUpdate();HEADGLOW.opacity=ENV.night*.75;LAMPGLOW.opacity=Math.min(.6,ENV.night*.55+((C[clamp(Math.floor(P.s/L),0,NC-1)]||{}).neon||0)*.3);lensMatLamp.color.setScalar(.75+ENV.night*.25);
   updateWeather(dt,cw.x,cw.y,cw.z,P.v,-Math.sin(player.group.rotation.y),-Math.cos(player.group.rotation.y),curWeather);
   // audio + HUD
   const gr=gearRpm();AU.engine(gr.rpm,inp.gas,P.boosting,state!=='garage'&&state!=='pause'&&state!=='end',wetness,P.v,state==='title');
