@@ -2231,7 +2231,7 @@ function attachAssetCar(car){
  assetStatus('Loading HD vehicle…');
  const ids={gt:22,rally:3,v8:15,hyper:9,hyper3:9,hyper2:18,hyper4:18,sedan:2,van:3};
  const i=ids[car.type];if(i===undefined)return;
- loadAsset(i).then(source=>{if(player!==car)return;const m=fitAsset(source,CAR_DEFS[car.type].L,true);m.rotation.y=i===22?0:Math.PI; // the Starburst GT model was exported facing the other waycar.group.add(m);car.assetModel=m;assetStatus('HD vehicle loaded');}).catch(e=>assetStatus('HD vehicle unavailable: '+(e.message||'asset request failed')));
+ loadAsset(i).then(source=>{if(player!==car)return;const m=fitAsset(source,CAR_DEFS[car.type].L,true);m.rotation.y=i===22?0:Math.PI;/* the Starburst GT model was exported facing the other way */car.group.add(m);car.assetModel=m;assetStatus('HD vehicle loaded');}).catch(e=>assetStatus('HD vehicle unavailable: '+(e.message||'asset request failed')));
 }
 const assetCourses={PACIFIC:[[14,35],[4,15],[5,9]],MOJAVE:[[6,5],[7,35],[8,42]],MONUMENT:[[7,40],[8,45]],ROCKIES:[[11,18],[16,12],[17,24]],MIAMI:[[10,28],[12,18],[5,10],[21,18,30,1,-1]],CHICAGO:[[0,20],[1,65],[19,25],[20,8,24,1,-1],[21,18,30,1,-1]],'NEW YORK':[[1,65],[0,20],[20,8,24,1,1]],APPALACHIA:[[11,18],[16,12]]};
 const assetCourseDone=new Set();
