@@ -3,6 +3,6 @@
 // and posts them back to the window that opened this page (only to developers.meta.com).
 (async()=>{const names=(new URLSearchParams(location.search).get('f')||'').split(',').filter(Boolean),out={};
 for(const n of names){if(!/^[\w.-]+\.png$/.test(n))continue;const r=await fetch(n);out[n]=await r.arrayBuffer();}
-if(window.opener){window.opener.postMessage({type:'store-art',files:out},'https://developers.meta.com');document.body.textContent='Sent '+Object.keys(out).length+' files. You can close this tab.'}
+const t=window.opener||(window.parent!==window?window.parent:null);if(t){t.postMessage({type:'store-art',files:out},'https://developers.meta.com');document.body.textContent='Sent '+Object.keys(out).length+' files. You can close this tab.'}
 else document.body.textContent='Open this from the Meta dashboard.';})();
 </script></body>
