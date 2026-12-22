@@ -2001,7 +2001,7 @@ function effectiveWeather(c){if(weatherMode===0&&mode==='event'&&run.wx&&state!=
 let curWeather='clear',wetness=0,fogK=0;
 const gray=new THREE.Color(0x8d939c);
 function updateEnv(s,dt){
-  const b=blendAt(s),A=C[b.c0],B=C[b.c1],t=b.t;
+  const b=blendAt(s),A=C[b.c0]||C[clamp(b.c0,0,NC-1)]||C[0],B=C[b.c1]||A,t=b.t;
   ENV.skyTop.copy(A._skyTop).lerp(B._skyTop,t);ENV.skyBot.copy(A._skyBot).lerp(B._skyBot,t);ENV.fog.copy(A._fog).lerp(B._fog,t);
   ENV.sun.copy(A._sun).lerp(B._sun,t);ENV.hemiS.copy(A._hemiS).lerp(B._hemiS,t);ENV.hemiG.copy(A._hemiG).lerp(B._hemiG,t);
   ENV.sunI=lerp(A.sunI,B.sunI,t);ENV.hemiI=lerp(A.hemiI,B.hemiI,t);ENV.night=lerp(A.night,B.night,t);ENV.sunEl=lerp(A.sunEl,B.sunEl,t);ENV.sunAz=lerp(A.sunAz,B.sunAz,t);
