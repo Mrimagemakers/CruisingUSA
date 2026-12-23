@@ -2445,7 +2445,11 @@ document.querySelectorAll('#touch button').forEach(b=>{
   const off=()=>{touchK[k]=0;b.classList.remove('held')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
 });
-const isTouch=matchMedia('(pointer:coarse)').matches;if(isTouch)document.body.classList.add('is-touch');
+// Meta Quest's browser (and the Store app built on it) points with the controller like a mouse and exposes no keyboard,
+// so treat it like a touch device: on-screen GAS/BRAKE/STEER buttons and auto gas.
+const isQuestBrowser=/OculusBrowser|Quest/i.test(navigator.userAgent);
+const isTouch=matchMedia('(pointer:coarse)').matches||isQuestBrowser;if(isTouch)document.body.classList.add('is-touch');
+let padForced=false,stallT=0;
 const XRB={prev:{}};
 /* ---------- Xbox / PlayStation controllers (Gamepad API, standard mapping) */
 const GP={idx:-1,kind:'',prev:[],steer:0,gas:0,brake:0,boost:false,navT:0,navDir:'',focusEl:null,lastUse:0,
@@ -2547,7 +2551,7 @@ function readInput(){
     }
   }
   if(XRB.seatDirty&&!session){XRB.seatDirty=false;persist();renderVRSet()}
-  if(isTouch&&save.autoGas&&!session&&!brake)gas=1;
+  if((isTouch||padForced)&&save.autoGas&&!session&&!brake)gas=1;
   if(CBV.on&&!autopilot&&state==='play'){steer=CBV.glasses?CBV.touchSteer:CBV.tiltSteer();if(!GP.find()||GP.gas<.05){gas=CBV.hold?0:1}brake=Math.max(brake,CBV.hold?1:0);boost=boost||CBV.boostT>0}
   if(Math.abs(GP.steer)>Math.abs(steer))steer=GP.steer;gas=Math.max(gas,GP.gas);brake=Math.max(brake,GP.brake);boost=boost||GP.boost;
   inp.steer=clamp(steer,-1,1);inp.gas=gas;inp.brake=brake;inp.boost=boost;
@@ -2569,6 +2573,9 @@ function autopilotInput(){
 }
 function updatePlayer(dt,frozen){
   if(frozen){P.v=0;return}
+  // safety net: never let a bad number (NaN/negative speed) freeze the car; fall back to the last good state
+  if(!isFinite(P.s)||!isFinite(P.x)||!isFinite(P.v)||!isFinite(P.lv)){P.s=P_OK.s;P.x=P_OK.x;P.v=0;P.lv=0;P.steer=0;P.slip=0}
+  if(P.v<0)P.v=0;
   const smp=sample(P.s);let vmax=ST.vmax,accel=0;
   const off=Math.abs(P.x)>W+SH;
   if(inp.boost&&P.boost>.02&&inp.gas>0){vmax*=ST.pow;P.boost-=.3*dt;P.boosting=true;accel+=11}else{P.boosting=false;P.boost=Math.min(ST.boostCap,P.boost+ST.regen*dt)}
@@ -2591,9 +2598,12 @@ function updatePlayer(dt,frozen){
   P.s=Math.min(P.s,TOTAL-2);
   P.slip=lerp(P.slip,-Math.atan2(P.lv,Math.max(P.v,6))*.85,Math.min(1,dt*8));
   P.hitCool-=dt;P.shake=Math.max(0,P.shake-dt*1.6);
+  if(isFinite(P.s)&&isFinite(P.x)&&isFinite(P.v)){P_OK.s=P.s;P_OK.x=P.x}
 }
+const P_OK={s:0,x:0};
 function updateAI(o,dt,frozen){
   if(frozen){o.v=0;return}
+  if(!(o.v>=0))o.v=0;if(!isFinite(o.s))o.s=P.s-60;if(!isFinite(o.x))o.x=0;
   let target=o.vmax;
   if(o.racer){const gap=o.s-P.s;target*=gap>220?.86:gap>90?.95:gap<-220?1.1:gap<-90?1.04:1;target*=1-Math.min(.22,Math.abs(sample(o.s+45).k)*38)}
   const ahead=obstacleAhead(o.s,o.x,30,o);const pAhead=P.s-o.s>0&&P.s-o.s<30&&Math.abs(P.x-o.x)<3.2;
@@ -2615,8 +2625,8 @@ function collide(){
     if(Math.abs(ds)<4.7&&Math.abs(dx)<2.05){
       let imp=0;
       if(Math.abs(ds)>2.4){
-        if(ds>0){P.s=o.s-4.7;const rel=P.v-o.v;if(rel>0){imp=rel;P.v=o.v-rel*.15;o.v+=rel*.35}}
-        else{o.s=P.s-4.7;const rel=o.v-P.v;if(rel>0){imp=rel;o.v=P.v-rel*.2;P.v+=rel*.3}}
+        if(ds>0){P.s=o.s-4.7;const rel=P.v-o.v;if(rel>0){imp=rel;P.v=Math.max(0,o.v-rel*.15);o.v+=rel*.35}}
+        else{o.s=P.s-4.7;const rel=o.v-P.v;if(rel>0){imp=rel;o.v=Math.max(0,P.v-rel*.2);P.v+=rel*.3}}
       }else{const push=(2.05-Math.abs(dx))*.55*(dx>=0?1:-1);P.x-=push;o.x+=push;imp=Math.abs(P.lv)+3;P.lv=0}
       if(imp>3&&P.hitCool<=0){P.shake=Math.min(.7,imp*.03);P.hitCool=.35;AU.crash(Math.min(1,imp/20));GP.rumble(Math.min(1,imp/16),220)}
     }
@@ -2823,6 +2833,9 @@ function updateFlow(dt){
     return;
   }
   if(state!=='play')return;
+  // Never leave a player stuck on the grid: if the car sits still for a few seconds with no driving input
+  // (no keyboard, gamepad or VR controller reached the game), switch on the on-screen controls and auto gas.
+  if(!padForced&&!isTouch&&!renderer.xr.isPresenting&&!CBV.on&&P.v<1&&!inp.gas&&!autopilot&&!Object.keys(keys).length&&GP.idx<0){stallT+=dt;if(stallT>4){padForced=true;document.body.classList.add('is-touch');save.autoGas=true;syncToggles();toast('Driving with on-screen controls: AUTO GAS is on. Use the arrow buttons to steer, or press W/↑ on a keyboard.',7000)}}else stallT=0;
   run.elapsed+=dt;
   if(run.nitroRes&&P.s-run.lastRefill>=600){run.lastRefill=P.s;P.boost=ST.boostCap;pop('NITRO RESERVE','cool')}
   if(mode==='event'){const ev=run.ev;
