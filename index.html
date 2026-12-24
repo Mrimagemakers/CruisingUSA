@@ -71,6 +71,7 @@ h1 em{font-style:normal;color:var(--amber)}
 .chip{font-family:var(--f-hud);font-weight:700;font-size:12.5px;letter-spacing:.06em;text-align:left;line-height:1.1;padding:7px 8px 6px;border-radius:6px;border:0;background:var(--sign);color:#fff;box-shadow:inset 0 0 0 2px var(--sign),inset 0 0 0 3.5px var(--sign-edge);min-width:0}
 .chip small{display:block;font-weight:600;font-size:10.5px;opacity:.75;letter-spacing:.12em}
 .chip[aria-pressed="true"]{outline:2.5px solid var(--amber);outline-offset:2px}
+.chip.locked{opacity:.55}
 .chip:hover{filter:brightness(1.15)}
 .ride-card{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:6px;padding:10px;background:rgba(255,255,255,.03)}
 .ride-card .arrow{width:38px;height:38px;border-radius:4px;border:1px solid var(--line);background:transparent;font-size:20px;flex:none}
@@ -2543,10 +2544,10 @@ function readInput(){
       if(grip>.5)boost=true;
       const a=gp.buttons[4]&&gp.buttons[4].pressed,b=gp.buttons[5]&&gp.buttons[5].pressed,st=gp.buttons[3]&&gp.buttons[3].pressed,key=hand;
       const pa=XRB.prev[key+'a'],pb=XRB.prev[key+'b'],ps=XRB.prev[key+'s'];
-      if(hand==='right'){if(a&&!pa){if(state==='end')startRun();else toggleAP()}if(b&&!pb)vrRecenter();
+      if(hand==='right'){if(a&&!pa){if(state==='end'){if(run.endWhy!=='trial')startRun()}else if(state==='play')toggleAP()}if(b&&!pb)vrRecenter();
         const ay=gp.axes.length>=4?gp.axes[3]:0,axr=gp.axes.length>=4?gp.axes[2]:0;if(Math.abs(ay)>.75&&Math.abs(axr)<.35){save.vr.seat=clamp(save.vr.seat-ay*.004,-.4,.4);XRB.seatDirty=true}}
       else{if(a&&!pa)RADIO.step(1);if(b&&!pb){const i2=(VR_VIEWS.indexOf(VR.view)+1)%VR_VIEWS.length;vrSetView(VR_VIEWS[i2])}}
-      if(st&&!ps)vrRecenter();XRB.prev[key+'s']=st;
+      if(st&&!ps){if(hand==='right'){if(state==='play'||state==='countdown')pauseGame();else if(state==='pause')resumeGame()}else vrRecenter()}XRB.prev[key+'s']=st;
       XRB.prev[key+'a']=a;XRB.prev[key+'b']=b;
     }
   }
@@ -2817,6 +2818,7 @@ function startRun(){
   rearmBlack();if(inVR())VR.recenterAt=performance.now()+3400;
   if(!ready){toast('Still building the road. One moment.');return}
   if(!save.owned.includes(save.car)){toast('Buy this ride in the garage first, or pick one you own.');return}
+  if(STORE.locked(startCourseOf())){unlockPrompt();return}
   setupRun();state='countdown';run.cdT=3;showScreen(null);$('hud').hidden=false;autopilot=false;syncToggles();
   $('countdown').textContent='3';$('banner').hidden=true;lastBeep=4;camSnap=true;
   if(mode==='event'){const ev=run.ev,goal=ev.type==='coins'?'COLLECT '+ev.stars[2]+' COINS IN '+ev.time+' SEC FOR 3 STARS':ev.type==='trial'||ev.type==='dash'?'FINISH IN '+ev.stars[0]+' SEC FOR 3 STARS':ev.type==='duel'?'BEAT ONE RIVAL TO THE LINE':'FINISH TOP 3 OF '+(ev.rivals+1);
@@ -2853,6 +2855,7 @@ function updateFlow(dt){
   }else{
     const d=P.s-run.startS;if(d-run.lastCredDist>=100){addXP(Math.floor((d-run.lastCredDist)/100));const k=Math.floor((d-run.lastCredDist)/100);run.lastCredDist+=k*100;award(2*k)}
   }
+  if(STORE.locked(run.nextCP)&&P.s>=run.nextCP*L+CPOFF-40){endRun('trial');return}
   while(run.nextCP<NC&&P.s>=run.nextCP*L+CPOFF){
     const c=run.nextCP;run.nextCP++;run.cleared++;
     if(mode==='race'){const pl=place(),cr=CP_CREDITS[pl-1];award(cr);run.timeLeft+=55;AU.tone(784,.14,'sine',.12);setTimeout(()=>AU.tone(1175,.3,'sine',.12),110);
@@ -2862,10 +2865,11 @@ function updateFlow(dt){
   if(P.s>=TOTAL-120){run.cleared++;endRun('finish')}
 }
 function endRun(why){
-  state='end';const pl=place();run.finishPlace=pl;
+  state='end';const pl=place();run.finishPlace=pl;run.endWhy=why;
   let title,eyebrow,text;
   if(why==='finish'&&mode==='race'){const cr=FIN_CREDITS[pl-1];award(cr);addXP(150+(9-pl)*50);eyebrow='FINISH LINE · ALASKA';title=pl===1?'You won the cross-country.':ordinal(pl).toLowerCase()+' place at the finish.';text='The aurora is out over the Dalton Highway. Finishing bonus: '+fmtInt(cr)+' CR.';run.result=ordinal(pl)+' PLACE'}
   else if(why==='finish'){addXP(200);eyebrow='JOURNEY COMPLETE';title='Coast to aurora.';text='You drove the whole highway from '+C[save.startCourse].name.toLowerCase().replace(/\b\w/g,m=>m.toUpperCase())+' to Alaska.';run.result='JOURNEY COMPLETE'}
+  else if(why==='trial'){addXP(100);eyebrow='FREE TRIAL COMPLETE';title='Nine more courses ahead.';text='You drove the first '+STORE.TRIAL+' courses. Unlock the full game to keep going through Monument Valley, the Rockies, Chicago, Miami, New York and on to the Alaskan aurora.';run.result='TRIAL COMPLETE'}
   else{eyebrow='OUT OF TIME';title='The clock beat you.';text='You ran dry in '+C[dispCourse()].name.toLowerCase().replace(/\b\w/g,m=>m.toUpperCase())+'. Upgrade the engine in the garage, or save boost for the straights.';run.result='OUT OF TIME'}
   $('endStars').hidden=true;$('nextBtn').hidden=true;
   $('endEyebrow').textContent=eyebrow;$('endTitle').textContent=title;$('endText').textContent=text;
@@ -2909,7 +2913,7 @@ function showScreen(id){for(const s of ['title','garage','pause','end'])$(s).hid
    Menus
    ========================================================= */
 const grid=$('courseGrid');
-C.forEach((c,i)=>{const b=document.createElement('button');b.className='chip';b.innerHTML='<small>'+String(i+1).padStart(2,'0')+'</small>'+c.key;b.title=c.name+' · '+c.route;b.setAttribute('aria-pressed',String(i===save.startCourse));b.onclick=()=>{save.startCourse=i;persist();grid.querySelectorAll('.chip').forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));if(state==='title')placeAt(i*L+30,0),P.v=40};grid.appendChild(b)});
+C.forEach((c,i)=>{const b=document.createElement('button');b.className='chip';b.innerHTML='<small>'+String(i+1).padStart(2,'0')+'</small>'+c.key;b.title=c.name+' · '+c.route;b.setAttribute('aria-pressed',String(i===save.startCourse));b.onclick=()=>{if(STORE.locked(i)){unlockPrompt();return}save.startCourse=i;persist();grid.querySelectorAll('.chip').forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));if(state==='title')placeAt(i*L+30,0),P.v=40};grid.appendChild(b)});
 function refreshMode(){for(const [id,m] of [['modeRace','race'],['modeCruise','cruise'],['modeEvent','event']])$(id).setAttribute('aria-pressed',String(mode===m));
   $('modeHint').textContent=mode==='race'?'Eight cars and a checkpoint clock across all twelve courses. Watch for obstacles; grab coins, nitro and boost pads.':mode==='cruise'?'No clock and no rivals, just traffic and twelve landscapes. Earn credits for every mile.':'Short races with prizes. Earn up to three stars per event; your first star in each one unlocks its prize.';
   $('courseField').hidden=mode==='event';$('eventField').hidden=mode!=='event';if(mode==='event')renderEvents();refreshRide();
@@ -2994,7 +2998,8 @@ function renderGarage(){
    ========================================================= */
 let xrSupported=false;
 if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{xrSupported=ok;if(!ok)$('vrBtn').textContent=isTouch?'◉ VR · USE CARDBOARD':'◉ VR NOT DETECTED'}).catch(()=>{$('vrBtn').textContent='◉ VR NOT DETECTED'})}else $('vrBtn').textContent='◉ VR NOT DETECTED';
-$('vrBtn').onclick=()=>{
+$('vrBtn').onclick=()=>enterVR(false);
+function enterVR(auto){
   AU.init();
   if((!navigator.xr||!xrSupported)&&isTouch){CBV.pick();return}
   if(!navigator.xr||!xrSupported){toast('No VR headset is available to this page. On a Meta Quest, open the game in Meta Quest Browser and press ENTER VR. Some embedded viewers block WebXR; hosting the page on its own site avoids that.',7000);return}
@@ -3003,11 +3008,149 @@ $('vrBtn').onclick=()=>{
     renderer.xr.setReferenceSpaceType('local');return renderer.xr.setSession(session).then(()=>{
       xrOff.add(camera);camera.position.set(0,0,0);camera.rotation.set(0,0,0);VR.recenterAt=performance.now()+700;if(GP.find()){vrMsg='🎮 '+GP.name().toUpperCase()+' READY';vrMsgT=3}
       if(renderer.xr.setFoveation)renderer.xr.setFoveation(gfxLow?1:gfxUltra?.3:.5);
-      startRun();
+      if(STORE.on||auto){if(state!=='title')toTitle();VRM.view='menu';VRM.dirty=true}else startRun();
       session.addEventListener('end',()=>{if(XRB.seatDirty){XRB.seatDirty=false;persist();renderVRSet()}vrHud.visible=false;vig.visible=false;scene.add(camera);player.cockpit.visible=false;player.body.visible=true;resize();camSnap=true;if(state==='play'||state==='countdown')pauseGame()});
     });
-  }).catch(err=>toast('The headset could not start VR here: '+(err&&err.message?err.message:'unknown error')+'.',6000));
-};
+  }).catch(err=>{if(!auto)toast('The headset could not start VR here: '+(err&&err.message?err.message:'unknown error')+'.',6000);else toast('Press ◉ VR to drive in your headset.',5000)});
+}
+/* ---------- Meta Horizon Store edition (immersive app): free trial + Meta in-app purchase, and an in-headset menu.
+   Store mode is on only when the page is opened with ?vr=1 (the immersive Store app's start address), so the
+   website, Games Pass and the 2D Store app are unchanged. */
+const STORE=(()=>{
+  let on=false;try{on=new URLSearchParams(location.search).get('vr')==='1'||sessionStorage.getItem('cu:vr')==='1';if(on)sessionStorage.setItem('cu:vr','1')}catch(_){}
+  const SKU='full_game',TRIAL=3,BILL='https://quest.meta.com/billing';
+  let owned=false,svc=null,price='',busy=false;try{owned=localStorage.getItem('cu:full')==='1'}catch(_){}
+  const say=(m,ms)=>{toast(m,ms||4500);vrMsg=m.toUpperCase();vrMsgT=4};
+  function setOwned(){owned=true;try{localStorage.setItem('cu:full','1')}catch(_){}refreshLocks()}
+  function fmtPrice(p){try{return new Intl.NumberFormat(undefined,{style:'currency',currency:p.currency}).format(+p.value)}catch(_){return p.value?'$'+p.value:''}}
+  async function init(){
+    refreshLocks();if(!on||!('getDigitalGoodsService' in window))return;
+    try{svc=await window.getDigitalGoodsService(BILL)}catch(e){svc=null;return}
+    try{const d=await svc.getDetails([SKU]);const it=d&&d.find(x=>x.itemId===SKU);if(it&&it.price)price=fmtPrice(it.price)}catch(e){}
+    await restore(true);VRM.dirty=true;
+  }
+  async function restore(silent){
+    if(!svc){if(!silent)say('Purchases work in the Meta Horizon Store app.');return owned}
+    try{const p=await svc.listPurchases();if(p&&p.some(x=>x.itemId===SKU)){if(!owned&&!silent)say('Full game restored. Enjoy all twelve courses.');setOwned()}else if(!silent)say('No Cruising USA purchase found on this Meta account.')}
+    catch(e){if(!silent)say('Could not reach Meta purchases. Try again in a moment.')}
+    VRM.dirty=true;return owned;
+  }
+  async function buy(){
+    if(owned)return true;if(busy)return false;
+    if(!svc||typeof PaymentRequest==='undefined'){say('Unlocking works in the Meta Horizon Store app.');return false}
+    busy=true;VRM.dirty=true;
+    try{
+      const req=new PaymentRequest([{supportedMethods:BILL,data:{sku:SKU}}],{total:{label:'Total',amount:{currency:'USD',value:'0'}}});
+      const res=await req.show();await res.complete('success');setOwned();say('Full game unlocked. All twelve courses are open. Thank you!',6000);AU.tone(880,.3,'sine',.12);return true;
+    }catch(e){
+      const m=String(e&&e.message||e);if(/own|already|purchased/i.test(m)){await restore(true);if(owned){say('You already own the full game. Unlocked.');return true}}
+      if(!(e&&e.name==='AbortError'))say('The purchase did not go through. Nothing was charged.');return false;
+    }finally{busy=false;VRM.dirty=true}
+  }
+  const locked=i=>on&&!owned&&i>=TRIAL;
+  return{get on(){return on},get owned(){return owned},get price(){return price},get busy(){return busy},TRIAL,locked,init,buy,restore};
+})();
+function startCourseOf(){return mode==='event'?EVENTS[save.eventIdx].course:save.startCourse}
+function refreshLocks(){
+  document.querySelectorAll('#courseGrid .chip').forEach((b,i)=>{b.classList.toggle('locked',STORE.locked(i));const s=b.querySelector('small');if(s)s.textContent=(STORE.locked(i)?'🔒 ':'')+String(i+1).padStart(2,'0')});
+  if(STORE.on&&!STORE.owned&&STORE.locked(save.startCourse)){save.startCourse=0;persist()}
+  if(typeof VRM!=='undefined')VRM.dirty=true;
+}
+function unlockPrompt(){if(renderer.xr.isPresenting){VRM.view='unlock';VRM.dirty=true}else STORE.buy()}
+
+/* ---------- in-headset menu: a floating panel with controller laser pointers (trigger = click) */
+const VRM=(()=>{
+  const W=1024,H=704,[cv,g]=cvs(W,H),tex=new THREE.CanvasTexture(cv);tex.anisotropy=4;
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.1),new THREE.MeshBasicMaterial({map:tex,transparent:true,fog:false,depthTest:false,toneMapped:false}));
+  mesh.renderOrder=30;mesh.visible=false;rig.add(mesh);
+  const st={view:'menu',dirty:true,hover:null,btns:[],mesh,ctrls:[],lastPaint:0};
+  const ray=new THREE.Raycaster(),_m=new THREE.Matrix4();
+  const lineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-1)]);
+  for(let i=0;i<2;i++){
+    const c=renderer.xr.getController(i);xrOff.add(c);
+    const ln=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:0xffb22e,transparent:true,opacity:.85,depthTest:false,fog:false,toneMapped:false}));ln.scale.z=3;ln.renderOrder=31;ln.visible=false;c.add(ln);
+    const dot=new THREE.Mesh(new THREE.SphereGeometry(.012,10,8),new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false,fog:false,toneMapped:false}));dot.renderOrder=32;dot.visible=false;rig.add(dot);
+    c.userData={ln,dot,hit:null};c.addEventListener('select',()=>click(c));st.ctrls.push(c);
+  }
+  function hitOf(c){
+    _m.identity().extractRotation(c.matrixWorld);ray.ray.origin.setFromMatrixPosition(c.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(_m);
+    const h=ray.intersectObject(mesh,false)[0];if(!h||!h.uv)return null;const x=h.uv.x*W,y=(1-h.uv.y)*H;
+    return{point:h.point,dist:h.distance,btn:st.btns.find(b=>!b.off&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)||null};
+  }
+  function click(c){
+    if(!mesh.visible)return;AU.init();const h=hitOf(c);if(!h||!h.btn)return;
+    AU.tone(660,.06,'sine',.08);const s=renderer.xr.getSession&&renderer.xr.getSession(),src=s&&[...s.inputSources].find(x=>x.handedness===(c===st.ctrls[0]?'left':'right'));
+    try{const ha=src&&src.gamepad&&src.gamepad.hapticActuators&&src.gamepad.hapticActuators[0];if(ha&&ha.pulse)ha.pulse(.35,40)}catch(_){}
+    h.btn.fn();st.dirty=true;
+  }
+  const B=(x,y,w,h,label,fn,o={})=>st.btns.push({x,y,w,h,label,fn,...o});
+  function quit(){const s=renderer.xr.getSession&&renderer.xr.getSession();if(s)s.end().catch(()=>{});setTimeout(()=>{try{window.close()}catch(_){}},300)}
+  function layout(){
+    st.btns=[];const v=st.view;
+    if(v==='menu'){
+      B(40,112,220,64,'RACE',()=>{mode='race';save.mode='race';persist();refreshMode()},{on:mode==='race'});
+      B(276,112,220,64,'CRUISE',()=>{mode='cruise';save.mode='cruise';persist();refreshMode()},{on:mode==='cruise'});
+      B(512,112,236,64,'VIEW · '+VR.view.toUpperCase(),()=>{const i2=(VR_VIEWS.indexOf(VR.view)+1)%VR_VIEWS.length;vrSetView(VR_VIEWS[i2])});
+      B(764,112,220,64,'RECENTER',()=>vrRecenter());
+      C.forEach((c,i)=>{const col=i%4,row=i/4|0;B(40+col*240,200+row*110,228,98,c.key,()=>{if(STORE.locked(i)){st.view='unlock';return}save.startCourse=i;persist();
+        grid.querySelectorAll('.chip').forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));if(state==='title')placeAt(i*L+30,0),P.v=40},{course:i,on:i===save.startCourse,lock:STORE.locked(i)})});
+      B(40,548,460,116,mode==='race'?'START RACE':'START DRIVE',()=>{if(mode==='event'){mode='race';save.mode='race';refreshMode()}startRun()},{big:true});
+      if(STORE.on&&!STORE.owned){B(520,548,464,54,STORE.busy?'OPENING META CHECKOUT…':'UNLOCK FULL GAME'+(STORE.price?' · '+STORE.price:''),()=>STORE.buy(),{gold:true});
+        B(520,610,224,54,'RESTORE',()=>STORE.restore(false));B(760,610,224,54,'QUIT',quit)}
+      else B(520,610,464,54,STORE.on?'QUIT':'EXIT VR',quit);
+    }else if(v==='pause'){
+      B(262,250,500,86,'RESUME',()=>resumeGame(),{big:true});B(262,352,500,70,'RESTART',()=>startRun());B(262,438,500,70,'MAIN MENU',()=>toTitle());B(262,524,500,70,STORE.on?'QUIT':'EXIT VR',quit);
+    }else if(v==='end'){
+      B(40,548,460,116,run.endWhy==='trial'?'UNLOCK FULL GAME'+(STORE.price?' · '+STORE.price:''):($('againBtn').textContent||'RACE AGAIN'),()=>{if(run.endWhy==='trial')STORE.buy().then(ok=>{if(ok)toTitle()});else startRun()},{big:true,gold:run.endWhy==='trial'});
+      B(520,548,464,54,'MAIN MENU',()=>toTitle());B(520,610,464,54,STORE.on?'QUIT':'EXIT VR',quit);
+    }else if(v==='unlock'){
+      B(262,420,500,96,STORE.busy?'OPENING META CHECKOUT…':'UNLOCK · '+(STORE.price||'FULL GAME'),()=>STORE.buy().then(ok=>{if(ok)st.view='menu'}),{big:true,gold:true});
+      B(262,532,244,64,'RESTORE',()=>STORE.restore(false).then(ok=>{if(ok)st.view='menu'}));B(518,532,244,64,'BACK',()=>{st.view='menu'});
+    }
+  }
+  function btn(b){
+    const hov=st.hover===b;g.fillStyle=b.gold?(hov?'#ffd36b':'#ffb22e'):b.big?(hov?'#ff8a4d':'#ff6a2b'):b.on?'rgba(72,213,151,.9)':hov?'rgba(255,255,255,.26)':'rgba(255,255,255,.1)';
+    rrect(g,b.x,b.y,b.w,b.h,14);g.fill();if(hov){g.strokeStyle='#fff';g.lineWidth=3;rrect(g,b.x,b.y,b.w,b.h,14);g.stroke()}
+    g.fillStyle=b.gold||b.big||b.on?'#0b1020':'#ffffff';g.textAlign='center';
+    if(b.course!=null){g.globalAlpha=b.lock?.55:1;g.font='700 22px "Barlow Condensed",sans-serif';g.fillText((b.lock?'🔒 ':'')+'COURSE '+(b.course+1),b.x+b.w/2,b.y+34);
+      g.font='800 34px "Barlow Condensed",sans-serif';g.fillText(b.label,b.x+b.w/2,b.y+74,b.w-16);g.globalAlpha=1;return}
+    g.font=(b.big?'800 46px':'700 30px')+' "Barlow Condensed",sans-serif';g.fillText(b.label,b.x+b.w/2,b.y+b.h/2+(b.big?16:11),b.w-20);
+  }
+  function paint(){
+    layout();if(st.hover){const k=st.hover.label+st.hover.x+st.hover.y;st.hover=st.btns.find(b=>b.label+b.x+b.y===k)||null}
+    g.clearRect(0,0,W,H);g.fillStyle='rgba(6,10,28,.92)';rrect(g,4,4,W-8,H-8,28);g.fill();g.strokeStyle='rgba(255,178,46,.6)';g.lineWidth=4;rrect(g,4,4,W-8,H-8,28);g.stroke();
+    g.textAlign='left';g.fillStyle='#ffb22e';g.font='italic 800 60px "Barlow Condensed",sans-serif';g.fillText('CRUISING USA',40,82);
+    g.textAlign='right';g.font='700 28px "Barlow Condensed",sans-serif';
+    if(STORE.on){g.fillStyle=STORE.owned?'#48d597':'#ffe08a';g.fillText(STORE.owned?'FULL GAME · 12 COURSES':'FREE TRIAL · COURSES 1–'+STORE.TRIAL,984,80)}
+    else{g.fillStyle='#c9d0ee';g.fillText(fmtInt(save.credits)+' CR',984,80)}
+    const v=st.view;g.textAlign='center';
+    if(v==='pause'){g.fillStyle='#fff';g.font='800 80px "Barlow Condensed",sans-serif';g.fillText('PAUSED',W/2,200)}
+    if(v==='end'){g.fillStyle='#ffe08a';g.font='700 30px "Barlow Condensed",sans-serif';g.fillText($('endEyebrow').textContent,W/2,170);
+      g.fillStyle='#fff';g.font='800 64px "Barlow Condensed",sans-serif';g.fillText($('endTitle').textContent,W/2,246,W-80);
+      g.fillStyle='#c9d0ee';g.font='600 30px "Barlow Condensed",sans-serif';wrap($('endText').textContent,W/2,310,W-120,40,5)}
+    if(v==='unlock'){g.fillStyle='#fff';g.font='800 60px "Barlow Condensed",sans-serif';g.fillText('Drive the whole highway',W/2,190);
+      g.fillStyle='#c9d0ee';g.font='600 32px "Barlow Condensed",sans-serif';wrap('The free trial covers the first '+STORE.TRIAL+' courses. One purchase unlocks all twelve — Monument Valley, the Rockies, Miami neon nights, New York and the Alaskan aurora — plus every event. Yours to keep.',W/2,256,W-140,42,4)}
+    if(v==='menu'&&!ready){g.fillStyle='#fff';g.font='800 50px "Barlow Condensed",sans-serif';g.fillText('LOADING THE HIGHWAY…',W/2,380)}
+    else st.btns.forEach(btn);
+    if(vrMsgT>0&&vrMsg){g.fillStyle='#ffe08a';g.font='700 26px "Barlow Condensed",sans-serif';g.textAlign='center';g.fillText(vrMsg,W/2,v==='menu'?188:690,W-60)}
+    tex.needsUpdate=true;st.dirty=false;
+  }
+  function wrap(t,x,y,mw,lh,max){const w=String(t||'').split(' ');let line='',n=0;for(const word of w){const tst=line?line+' '+word:word;if(g.measureText(tst).width>mw&&line){g.fillText(line,x,y+n*lh);n++;line=word;if(n>=max)return}else line=tst}if(line)g.fillText(line,x,y+n*lh)}
+  st.update=(dt)=>{
+    const xr=renderer.xr.isPresenting;const want=xr&&(state==='title'||state==='pause'||state==='end');
+    if(want){const v=state==='title'?(st.view==='unlock'?'unlock':'menu'):state;if(v!==st.view&&!(st.view==='unlock'&&state==='title')){st.view=v;st.dirty=true}}
+    else if(st.view!=='menu'&&!xr){st.view='menu'}
+    mesh.visible=want;if(want)vrHud.visible=false;
+    const chase=VR.view==='chase';mesh.position.set(0,chase?-.25:-.12,chase?-1.9:-1.35);mesh.rotation.x=-.12;mesh.scale.setScalar(chase?1.25:1);
+    let hov=null;
+    for(const c of st.ctrls){const u=c.userData;if(!want){u.ln.visible=false;u.dot.visible=false;continue}
+      const h=hitOf(c);u.ln.visible=true;u.ln.scale.z=h?h.dist:3;if(h){u.dot.visible=true;rig.worldToLocal(u.dot.position.copy(h.point));if(h.btn)hov=h.btn}else u.dot.visible=false}
+    const hk=hov?hov.label+hov.x+hov.y:null,pk=st.hover?st.hover.label+st.hover.x+st.hover.y:null;if(hk!==pk){st.hover=hov;st.dirty=true}
+    const now=performance.now();if(want&&(st.dirty||now-st.lastPaint>500)){st.lastPaint=now;paint()}
+  };
+  return st;
+})();
+
 
 /* ---------- Cardboard / phone VR: split-screen stereo with lens correction and motion-sensor head tracking */
 function inVR(){return renderer.xr.isPresenting||(CBV.on)}
@@ -3287,7 +3430,7 @@ function frameMain(t){
     if(v==='chase'){_vrV.set(Math.sin(VR.yaw)*6.8,0,Math.cos(VR.yaw)*6.8);_w.copy(player.group.position).add(_vrV);_w.y=player.group.position.y+2.5+save.vr.seat}
     rig.position.copy(_w);_yq.setFromAxisAngle(_up,VR.yaw);rig.quaternion.copy(_yq);
     if(VR.recenterAt&&performance.now()>VR.recenterAt){VR.recenterAt=0;vrRecenter()}
-    vrHud.visible=true;vrHud.position.set(0,v==='chase'?-.55:-.3,v==='chase'?-1.5:-.85);vrHud.rotation.x=-.28;vrHud.scale.setScalar(v==='chase'?1.5:1);if(CBV.glasses){vrHud.position.y*=.55;vrHud.scale.multiplyScalar(.8)}
+    vrHud.visible=true;VRM.update(dt);if(VRM.mesh.visible)vrHud.visible=false;vrHud.position.set(0,v==='chase'?-.55:-.3,v==='chase'?-1.5:-.85);vrHud.rotation.x=-.28;vrHud.scale.setScalar(v==='chase'?1.5:1);if(CBV.glasses){vrHud.position.y*=.55;vrHud.scale.multiplyScalar(.8)}
     const turn=Math.min(1,Math.abs(P.lv)/9+Math.abs(d)*6),k=save.vr.vignette&&state==='play'?Math.min(.85,turn*.9+(P.boosting?.25:0))*smooth(5,25,P.v):0;
     vigMat.uniforms.k.value=lerp(vigMat.uniforms.k.value,k,Math.min(1,dt*6));vig.visible=vigMat.uniforms.k.value>.02;
   }else updateCamera(dt);
@@ -3382,6 +3525,8 @@ async function boot(){
   await step('PREPARING EFFECTS…',()=>{applyGfx();warmShaders()});
   st.hidden=true;ready=true;hdLoad();
   renderer.setAnimationLoop(frame);
+  STORE.init();
+  if(STORE.on&&navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok){xrSupported=true;enterVR(true)}}).catch(()=>{});
 }
 const fontsReady=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('800 64px "Barlow Condensed"'),document.fonts.load('700 32px "Barlow Condensed"'),document.fonts.load('600 32px "Barlow Condensed"')]):Promise.resolve();
 Promise.race([fontsReady,new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(()=>boot()).catch(e=>{console.error(e);const st=$('loading');st.hidden=false;st.textContent='SOMETHING WENT WRONG BUILDING THE ROAD: '+e.message+'. RELOAD THE PAGE, OR SET GRAPHICS TO LOW.'});
