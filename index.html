@@ -421,7 +421,7 @@ body.is-touch .banner .b3{font-size:11px;margin-top:3px}
         <p class="hint">Sit or stand however you like, then press <b>B</b> (right controller) to recenter: your head becomes the driver's eyes. Right stick up/down raises or lowers the seat. <b>Y</b> changes view, <b>X</b> changes radio station.</p>
       </details>
       <p class="keys" id="gpKeys" hidden></p>
-      <p class="keys"><kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> steer · <kbd>W</kbd>/<kbd>↑</kbd> gas · <kbd>S</kbd>/<kbd>↓</kbd> brake · <kbd>SPACE</kbd> boost · <kbd>C</kbd> camera · <kbd>P</kbd> autopilot · <kbd>T</kbd> weather · <kbd>ESC</kbd> pause · <kbd>F</kbd> full screen · <kbd>R</kbd> next radio station · <kbd>M</kbd> map<br>🎮 Xbox / PlayStation controllers work on screen and in VR: pair one, then press any button. 📱 No headset? Use CARDBOARD VR with any phone viewer, or 🕶 SMART GLASSES (XREAL, VITURE, Rokid, RayNeo).<br>VR: right trigger gas · left trigger brake · thumbstick steer · grip boost · A autopilot · B recenter · Y view · X station</p>
+      <p class="keys"><kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> steer · <kbd>W</kbd>/<kbd>↑</kbd> gas · <kbd>S</kbd>/<kbd>↓</kbd> brake · <kbd>SPACE</kbd> boost · <kbd>C</kbd> camera · <kbd>P</kbd> autopilot · <kbd>T</kbd> weather · <kbd>ESC</kbd> pause · <kbd>F</kbd> full screen · <kbd>R</kbd> next radio station · <kbd>M</kbd> map<br>🎮 Xbox / PlayStation controllers work on screen and in VR: pair one, then press any button. 📱 No headset? Use CARDBOARD VR with any phone viewer, or 🕶 SMART GLASSES (XREAL, VITURE, Rokid, RayNeo).<br>Meta Quest VR: squeeze the grip buttons to grab the steering wheel and turn your hands to steer (or let go and use a thumbstick) · right trigger gas · left trigger brake · A boost · B recenter · Y view · X station · left stick click autopilot · right stick click pause</p>
       <div class="loading" id="loading">PAVING 36 KM OF HIGHWAY…</div>
     </div>
   </section>
@@ -2619,18 +2619,17 @@ function readInput(){
   let steer=(keys['arrowright']||keys['d']||touchK.right?1:0)-(keys['arrowleft']||keys['a']||touchK.left?1:0);
   let gas=keys['arrowup']||keys['w']||touchK.gas?1:0,brake=keys['arrowdown']||keys['s']||touchK.brake?1:0,boost=!!(keys[' ']||touchK.boost);
   const session=renderer.xr.isPresenting&&renderer.xr.getSession();
-  if(session){
+  if(session){WHEEL.update(1/72,state==='play'||state==='countdown');if(WHEEL.held||Math.abs(WHEEL.angle)>.02)steer=WHEEL.steer;
     for(const src of session.inputSources){const gp=src.gamepad;if(!gp)continue;const hand=src.handedness;
       const trig=gp.buttons[0]?gp.buttons[0].value:0,grip=gp.buttons[1]?gp.buttons[1].value:0,ax=gp.axes.length>=4?gp.axes[2]:(gp.axes[0]||0);
-      if(Math.abs(ax)>.12&&Math.abs(ax)>Math.abs(steer))steer=ax;
+      if(!WHEEL.held&&Math.abs(ax)>.12&&Math.abs(ax)>Math.abs(steer))steer=ax;
       if(hand==='left')brake=Math.max(brake,trig);else gas=Math.max(gas,trig);
-      if(grip>.5)boost=true;
       const a=gp.buttons[4]&&gp.buttons[4].pressed,b=gp.buttons[5]&&gp.buttons[5].pressed,st=gp.buttons[3]&&gp.buttons[3].pressed,key=hand;
       const pa=XRB.prev[key+'a'],pb=XRB.prev[key+'b'],ps=XRB.prev[key+'s'];
-      if(hand==='right'){if(a&&!pa){if(state==='end'){if(run.endWhy!=='trial')startRun()}else if(state==='play')toggleAP()}if(b&&!pb)vrRecenter();
+      if(hand==='right'){if(a&&state==='play')boost=true;if(a&&!pa&&state==='end'){if(run.endWhy!=='trial')startRun()}if(b&&!pb)vrRecenter();
         const ay=gp.axes.length>=4?gp.axes[3]:0,axr=gp.axes.length>=4?gp.axes[2]:0;if(Math.abs(ay)>.75&&Math.abs(axr)<.35){save.vr.seat=clamp(save.vr.seat-ay*.004,-.4,.4);XRB.seatDirty=true}}
       else{if(a&&!pa)RADIO.step(1);if(b&&!pb){const i2=(VR_VIEWS.indexOf(VR.view)+1)%VR_VIEWS.length;vrSetView(VR_VIEWS[i2])}}
-      if(st&&!ps){if(hand==='right'){if(state==='play'||state==='countdown')pauseGame();else if(state==='pause')resumeGame()}else vrRecenter()}XRB.prev[key+'s']=st;
+      if(st&&!ps){if(hand==='right'){if(state==='play'||state==='countdown')pauseGame();else if(state==='pause')resumeGame()}else if(state==='play')toggleAP();else vrRecenter()}XRB.prev[key+'s']=st;
       XRB.prev[key+'a']=a;XRB.prev[key+'b']=b;
     }
   }
@@ -2898,6 +2897,7 @@ function addXP(n){if(n<=0)return;const before=lvlInfo().L;save.xp=(save.xp||0)+n
   refreshLevel()}
 function refreshLevel(){const i=lvlInfo();$('lvlNum').textContent='LV '+i.L;$('xpFill').style.transform='scaleX('+(i.max?1:i.into/i.need).toFixed(3)+')';$('xpText').textContent=i.max?'MAX LEVEL':fmtInt(i.into)+' / '+fmtInt(i.need)+' XP';$('gLvl').textContent='DRIVER LV '+i.L}
 function startRun(){
+  if(isQuestBrowser&&!renderer.xr.isPresenting)toast('Your Quest controllers drive in VR: press ◉ VR, then squeeze the grip buttons to grab the wheel.',6500);
   rearmBlack();if(inVR())VR.recenterAt=performance.now()+3400;
   if(!ready){toast('Still building the road. One moment.');return}
   if(!save.owned.includes(save.car)){toast('Buy this ride in the garage first, or pick one you own.');return}
@@ -3237,6 +3237,53 @@ const VRM=(()=>{
 
 /* ---------- Cardboard / phone VR: split-screen stereo with lens correction and motion-sensor head tracking */
 function inVR(){return renderer.xr.isPresenting||(CBV.on)}
+/* ---------- VR steering wheel: squeeze the grip buttons to grab the wheel and turn your hands like a real wheel.
+   Two hands: the wheel follows the line between your hands. One hand: it follows that hand around the hub.
+   Let go and steering falls back to the thumbstick, so players can switch at any moment (as most Quest racers allow). */
+const WHEEL=(()=>{
+  const MAXA=1.6;                      // matches the cockpit wheel's visual turn (steer 1 = 1.6 rad)
+  const st={held:false,steer:0,angle:0,hands:{},hint:false};
+  const grips=[0,1].map(i=>{const g=renderer.xr.getControllerGrip(i);xrOff.add(g);return g});
+  const handMat=new THREE.MeshStandardMaterial({color:0x2a2d36,roughness:.55,metalness:.1});
+  const knuckle=new THREE.MeshStandardMaterial({color:0xffb22e,roughness:.4,emissive:0x3a2200});
+  const markers=grips.map(()=>{const g=new THREE.Group();const palm=new THREE.Mesh(new THREE.SphereGeometry(.034,14,10),handMat);palm.scale.set(1,.75,1.25);
+    const k=new THREE.Mesh(new THREE.TorusGeometry(.03,.008,6,16,Math.PI),knuckle);k.rotation.x=Math.PI/2;k.position.z=-.03;g.add(palm,k);g.visible=false;rig.add(g);return g});
+  const _p=new THREE.Vector3(),_q=new THREE.Vector3(),_w=new THREE.Vector3();
+  // hand position in the driver's own frame (x right, y up), so the wheel works in every view and after recentering
+  function local(i,out){grips[i].getWorldPosition(out);return xrOff.worldToLocal(out)}
+  function srcFor(i){const s=renderer.xr.getSession&&renderer.xr.getSession();if(!s)return null;const want=i===0?'left':'right';
+    for(const x of s.inputSources)if(x.gamepad&&x.handedness===want)return x;return null}
+  function buzz(src,k,ms){try{const h=src&&src.gamepad&&src.gamepad.hapticActuators&&src.gamepad.hapticActuators[0];if(h&&h.pulse)h.pulse(k,ms)}catch(_){}}
+  st.update=(dt,playing)=>{
+    const xr=renderer.xr.isPresenting;
+    if(!xr){st.held=false;markers.forEach(m=>m.visible=false);st.intro=false;return}
+    if(playing&&!st.intro){st.intro=true;vrMsg='GRIP = GRAB WHEEL · R TRIGGER GAS · L TRIGGER BRAKE · A BOOST';vrMsgT=6}else if(state==='title'||state==='end')st.intro=false;
+    const down=[0,1].map(i=>{const s=srcFor(i);const g=s&&s.gamepad;return !!(playing&&g&&g.buttons[1]&&g.buttons[1].value>.55)});
+    const n=down[0]+down[1];
+    // grab / release bookkeeping: remember where the hands were and what the wheel angle was at that moment
+    const key=(down[0]?'L':'')+(down[1]?'R':'');
+    if(key!==st.key){
+      st.key=key;st.a0=st.angle;
+      if(n===2){const a=local(0,_p),b=local(1,_q);st.ref=Math.atan2(b.y-a.y,b.x-a.x)}
+      else if(n===1){const i=down[0]?0:1,h=local(i,_p);st.c=h.clone();st.c.x+=i===0?.2:-.2;st.ref=Math.atan2(h.y-st.c.y,h.x-st.c.x)}
+      [0,1].forEach(i=>{if(down[i]&&!st.hands[i])buzz(srcFor(i),.25,30);st.hands[i]=down[i]});
+      if(n&&!st.hint){st.hint=true;vrMsg='WHEEL GRABBED · TURN YOUR HANDS TO STEER';vrMsgT=2.5}
+    }
+    st.held=n>0;
+    if(n===2){const a=local(0,_p),b=local(1,_q);let d=Math.atan2(b.y-a.y,b.x-a.x)-st.ref;d=Math.atan2(Math.sin(d),Math.cos(d));st.angle=clamp(st.a0-d,-MAXA,MAXA)}
+    else if(n===1){const i=down[0]?0:1,h=local(i,_p);let d=Math.atan2(h.y-st.c.y,h.x-st.c.x)-st.ref;d=Math.atan2(Math.sin(d),Math.cos(d));st.angle=clamp(st.a0-d,-MAXA,MAXA)}
+    else st.angle*=Math.max(0,1-dt*6);                       // self-centering when released
+    st.steer=clamp(st.angle/MAXA,-1,1);
+    // hands: on the cockpit wheel rim while holding, otherwise floating where the controllers are
+    const wheel=player&&player.steerWheel,cock=VR.view==='cockpit'&&wheel&&player.cockpit&&player.cockpit.visible;
+    for(let i=0;i<2;i++){const m=markers[i];if(!playing&&!down[i]){m.visible=false;continue}m.visible=true;
+      if(down[i]&&cock){_w.set(i===0?-.19:.19,0,.01);wheel.localToWorld(_w);rig.worldToLocal(m.position.copy(_w));m.quaternion.identity()}
+      else{grips[i].getWorldPosition(_w);rig.worldToLocal(m.position.copy(_w));m.quaternion.copy(grips[i].quaternion).premultiply(xrOff.quaternion)}}
+  };
+  st.grips=grips;
+  return st;
+})();
+
 CBV=(()=>{
   const st={on:false,watch:false,ori:null,got:false,hold:false,boostT:0,downT:0,lock:null,fs:false,dragY:0,dragP:0,drag:null,prevFov:68,
     q:new THREE.Quaternion(),eyeL:null,eyeR:null,stereo:new THREE.StereoCamera()};
