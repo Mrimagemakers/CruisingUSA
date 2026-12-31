@@ -1,24 +1,27 @@
 {
   "name": "Cruising USA",
   "short_name": "Cruising USA",
+  "description": "Race and cruise coast to coast across 12 American courses, from the Pacific Coast Highway to Miami's neon nights and the Alaskan aurora. Seven cars, events, dynamic weather, Xbox controller and VR support.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "landscape",
+  "lang": "en-US",
+  "dir": "ltr",
   "background_color": "#0b1020",
   "theme_color": "#0b1020",
+  "categories": ["games", "entertainment"],
   "icons": [
-    {
-      "src": "quest-icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "quest-icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    { "src": "quest-icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "quest-icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "quest-icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "store-media/screen-pacific.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "Pacific Coast Highway at golden hour" },
+    { "src": "store-media/screen-miami.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "Miami neon night race" },
+    { "src": "store-media/screen-monument.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "Monument Valley" },
+    { "src": "store-media/screen-newyork.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "New York City" },
+    { "src": "store-media/screen-appalachia.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "Appalachian mountains" }
   ]
 }
