@@ -402,6 +402,7 @@ body.is-touch .banner .b3{font-size:11px;margin-top:3px}
           <button class="btn" id="soundBtn">♪ SOUND ON</button>
           <button class="btn" id="musicBtn">♫ MUSIC · GAME</button>
           <button class="btn" id="gfxBtn">▣ GRAPHICS AUTO</button>
+          <button class="btn" id="acBtn">👤 SIGN IN</button>
         </div>
       </div>
       <div class="field" id="radioField" hidden>
@@ -3131,7 +3132,7 @@ const STORE=(()=>{
     }finally{busy=false;VRM.dirty=true}
   }
   const locked=i=>on&&!owned&&i>=TRIAL;
-  return{get on(){return on},get owned(){return owned},get price(){return price},get busy(){return busy},TRIAL,locked,init,buy,restore};
+  return{grant:setOwned,get on(){return on},get owned(){return owned},get price(){return price},get busy(){return busy},TRIAL,locked,init,buy,restore};
 })();
 function startCourseOf(){return mode==='event'?EVENTS[save.eventIdx].course:save.startCourse}
 function refreshLocks(){
@@ -3179,13 +3180,16 @@ const VRM=(()=>{
         grid.querySelectorAll('.chip').forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));if(state==='title')placeAt(i*L+30,0),P.v=40},{course:i,on:i===save.startCourse,lock:STORE.locked(i)})});
       B(40,548,460,116,mode==='race'?'START RACE':'START DRIVE',()=>{if(mode==='event'){mode='race';save.mode='race';refreshMode()}startRun()},{big:true});
       if(STORE.on&&!STORE.owned){B(520,548,464,54,STORE.busy?'OPENING META CHECKOUT…':'UNLOCK FULL GAME'+(STORE.price?' · '+STORE.price:''),()=>STORE.buy(),{gold:true});
-        B(520,610,224,54,'RESTORE',()=>STORE.restore(false));B(760,610,224,54,'QUIT',quit)}
-      else B(520,610,464,54,STORE.on?'QUIT':'EXIT VR',quit);
+        B(520,610,148,54,'RESTORE',()=>STORE.restore(false));B(678,610,148,54,'SIGN IN',()=>{st.view='link';ACCOUNT.start()});B(836,610,148,54,'QUIT',quit)}
+      else{B(520,548,464,54,save.owner?'OWNER · ALL UNLOCKED':'SIGN IN',()=>{st.view='link';if(!save.owner)ACCOUNT.start()},{on:!!save.owner});B(520,610,464,54,STORE.on?'QUIT':'EXIT VR',quit)}
     }else if(v==='pause'){
       B(262,250,500,86,'RESUME',()=>resumeGame(),{big:true});B(262,352,500,70,'RESTART',()=>startRun());B(262,438,500,70,'MAIN MENU',()=>toTitle());B(262,524,500,70,STORE.on?'QUIT':'EXIT VR',quit);
     }else if(v==='end'){
       B(40,548,460,116,run.endWhy==='trial'?'UNLOCK FULL GAME'+(STORE.price?' · '+STORE.price:''):($('againBtn').textContent||'RACE AGAIN'),()=>{if(run.endWhy==='trial')STORE.buy().then(ok=>{if(ok)toTitle()});else startRun()},{big:true,gold:run.endWhy==='trial'});
       B(520,548,464,54,'MAIN MENU',()=>toTitle());B(520,610,464,54,STORE.on?'QUIT':'EXIT VR',quit);
+    }else if(v==='link'){
+      B(262,520,244,70,ACCOUNT.st.status==='pending'?'NEW CODE':'GET A CODE',()=>ACCOUNT.start());B(518,520,244,70,'BACK',()=>{ACCOUNT.stop();st.view='menu'});
+      if(save.owner)B(390,604,244,56,'SIGN OUT',()=>ACCOUNT.signOut());
     }else if(v==='unlock'){
       B(262,420,500,96,STORE.busy?'OPENING META CHECKOUT…':'UNLOCK · '+(STORE.price||'FULL GAME'),()=>STORE.buy().then(ok=>{if(ok)st.view='menu'}),{big:true,gold:true});
       B(262,532,244,64,'RESTORE',()=>STORE.restore(false).then(ok=>{if(ok)st.view='menu'}));B(518,532,244,64,'BACK',()=>{st.view='menu'});
@@ -3213,6 +3217,11 @@ const VRM=(()=>{
       g.fillStyle='#c9d0ee';g.font='600 30px "Barlow Condensed",sans-serif';wrap($('endText').textContent,W/2,310,W-120,40,5)}
     if(v==='unlock'){g.fillStyle='#fff';g.font='800 60px "Barlow Condensed",sans-serif';g.fillText('Drive the whole highway',W/2,190);
       g.fillStyle='#c9d0ee';g.font='600 32px "Barlow Condensed",sans-serif';wrap('The free trial covers the first '+STORE.TRIAL+' courses. One purchase unlocks all twelve — Monument Valley, the Rockies, Miami neon nights, New York and the Alaskan aurora — plus every event. Yours to keep.',W/2,256,W-140,42,4)}
+    if(v==='link'){const A=ACCOUNT.st;g.fillStyle='#fff';g.font='800 52px "Barlow Condensed",sans-serif';g.fillText('Sign in',W/2,170);
+      g.fillStyle='#c9d0ee';g.font='600 30px "Barlow Condensed",sans-serif';g.fillText('On your phone or computer go to',W/2,224);g.fillStyle='#ffb22e';g.font='800 36px "Barlow Condensed",sans-serif';g.fillText(ACCOUNT.SITE.toUpperCase(),W/2,266);
+      g.fillStyle='#c9d0ee';g.font='600 30px "Barlow Condensed",sans-serif';g.fillText('sign in, and enter this code:',W/2,306);
+      g.fillStyle='#fff';g.font='800 96px "Barlow Condensed",sans-serif';g.fillText(A.status==='pending'?ACCOUNT.pretty(A.code):'···',W/2,410);
+      g.fillStyle=save.owner?'#48d597':'#ffe08a';g.font='600 26px "Barlow Condensed",sans-serif';wrap(save.owner&&A.status!=='pending'?'Signed in as the owner ('+save.owner.who+'). Everything is unlocked.':A.msg,W/2,462,W-120,32,2)}
     if(v==='menu'&&!ready){g.fillStyle='#fff';g.font='800 50px "Barlow Condensed",sans-serif';g.fillText('LOADING THE HIGHWAY…',W/2,380)}
     else st.btns.forEach(btn);
     if(vrMsgT>0&&vrMsg){g.fillStyle='#ffe08a';g.font='700 26px "Barlow Condensed",sans-serif';g.textAlign='center';g.fillText(vrMsg,W/2,v==='menu'?188:690,W-60)}
@@ -3221,7 +3230,7 @@ const VRM=(()=>{
   function wrap(t,x,y,mw,lh,max){const w=String(t||'').split(' ');let line='',n=0;for(const word of w){const tst=line?line+' '+word:word;if(g.measureText(tst).width>mw&&line){g.fillText(line,x,y+n*lh);n++;line=word;if(n>=max)return}else line=tst}if(line)g.fillText(line,x,y+n*lh)}
   st.update=(dt)=>{
     const xr=renderer.xr.isPresenting;const want=xr&&(state==='title'||state==='pause'||state==='end');
-    if(want){const v=state==='title'?(st.view==='unlock'?'unlock':'menu'):state;if(v!==st.view&&!(st.view==='unlock'&&state==='title')){st.view=v;st.dirty=true}}
+    if(want){const keep=st.view==='unlock'||st.view==='link';const v=state==='title'?(keep?st.view:'menu'):state;if(v!==st.view&&!(keep&&state==='title')){st.view=v;st.dirty=true}}
     else if(st.view!=='menu'&&!xr){st.view='menu'}
     mesh.visible=want;if(want)vrHud.visible=false;
     const chase=VR.view==='chase';mesh.position.set(0,chase?-.25:-.12,chase?-1.9:-1.35);mesh.rotation.x=-.12;mesh.scale.setScalar(chase?1.25:1);
@@ -3283,6 +3292,66 @@ const WHEEL=(()=>{
   st.grips=grips;
   return st;
 })();
+/* ---------- Sign in (link a device, like a TV app): the game shows a code, the player enters it at
+   pengamepublishing.com/link while signed in. The owner account unlocks everything. */
+const ACCOUNT=(()=>{
+  const API='https://pengame-gamepass.mrimagemakers-414.workers.dev',SITE='pengamepublishing.com/link';
+  const st={code:'',id:'',status:'idle',msg:'',timer:0,until:0};
+  let box=null;
+  const pretty=c=>c?c.slice(0,3)+'-'+c.slice(3):'';
+  function paint(){VRM.dirty=true;const ab=$('acBtn');if(ab)ab.textContent=save.owner?'👤 OWNER · ALL UNLOCKED':'👤 SIGN IN';if(!box)return;const owner=!!save.owner;
+    box.querySelector('.ac-code').textContent=st.status==='pending'?pretty(st.code):'';
+    box.querySelector('.ac-msg').textContent=owner&&st.status!=='pending'?'Signed in as the owner ('+save.owner.who+'). Everything is unlocked.':st.msg;
+    box.querySelector('.ac-go').textContent=st.status==='pending'?'NEW CODE':owner?'DONE':'GET A CODE'}
+  function openBox(){
+    if(!box){box=document.createElement('div');box.id='acBox';box.setAttribute('role','dialog');box.setAttribute('aria-label','Sign in');
+      box.style.cssText='position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(4,8,22,.72);padding:20px';
+      box.innerHTML='<div style="max-width:440px;width:100%;background:var(--panel-solid,#0d1430);border:1px solid var(--amber,#ffb22e);border-radius:18px;padding:24px;text-align:center;color:#f4f5ff;font-family:Barlow Condensed,system-ui,sans-serif">'+
+        '<div style="font-weight:800;letter-spacing:.12em;color:var(--amber,#ffb22e)">SIGN IN</div>'+
+        '<p style="margin:10px 0 4px;font-size:17px;line-height:1.35">On your phone or computer, go to <b>'+SITE+'</b>, sign in, and enter this code:</p>'+
+        '<div class="ac-code" style="font-size:54px;font-weight:800;letter-spacing:.16em;margin:8px 0;min-height:64px"></div>'+
+        '<p class="ac-msg" style="min-height:44px;font-size:16px;color:#c9d0ee;margin:4px 0 14px"></p>'+
+        '<div style="display:flex;gap:10px;justify-content:center"><button class="btn ac-go">GET A CODE</button>'+(save.owner?'<button class="btn ac-out">SIGN OUT</button>':'')+'<button class="btn ac-x">CLOSE</button></div></div>';
+      document.body.appendChild(box);
+      box.querySelector('.ac-go').onclick=()=>{if(save.owner&&st.status!=='pending')close();else start()};
+      box.querySelector('.ac-x').onclick=close;const so=box.querySelector('.ac-out');if(so)so.onclick=()=>{signOut();close()};
+      box.addEventListener('keydown',e=>{if(e.key==='Escape')close()});}
+    box.hidden=false;paint();box.querySelector('.ac-go').focus();if(!save.owner&&st.status!=='pending')start();
+  }
+  function close(){if(box){box.remove();box=null}stop()}
+  function stop(){clearTimeout(st.timer);if(st.status==='pending'){st.status='idle';st.msg=''}}
+  async function start(){
+    stop();st.status='starting';st.msg='Getting a code…';paint();
+    try{const r=await fetch(API+'/pair/start',{method:'POST'});const v=await r.json();if(!r.ok)throw new Error(v.error||'Could not get a code.');
+      st.code=v.code;st.id=v.id;st.until=Date.now()+v.expires*1000;st.status='pending';st.msg='Waiting for you to enter the code… (it lasts 10 minutes)';paint();poll();}
+    catch(e){st.status='error';st.msg=(e.message||'Could not reach PenGame.')+' Check your internet connection and try again.';paint()}
+  }
+  async function poll(){
+    if(st.status!=='pending')return;
+    if(Date.now()>st.until){st.status='idle';st.msg='That code expired. Get a new one.';paint();return}
+    try{const r=await fetch(API+'/pair/poll?code='+st.code+'&id='+encodeURIComponent(st.id),{cache:'no-store'});const v=await r.json();
+      if(v.status==='done'){st.status='done';if(v.owner){ownerUnlock(v.who||'owner');st.msg='Owner account linked. Everything is unlocked.'}else st.msg='Signed in as '+(v.who||'your account')+'. Owner unlocks are only for the PenGame owner account.';paint();return}
+      if(v.status==='expired'){st.status='idle';st.msg='That code expired. Get a new one.';paint();return}
+    }catch(_){}
+    st.timer=setTimeout(poll,3000);
+  }
+  function ownerUnlock(who){
+    save.owner={who,at:Date.now()};
+    save.owned=CARS.map((_,i)=>i);
+    let xp=0;for(let L=1;L<MAXLVL;L++)xp+=300+150*(L-1);save.xp=Math.max(save.xp||0,xp);
+    save.credits=Math.max(save.credits||0,1000000);
+    TOOLS.forEach(t=>{save.tools[t[0]]=Math.max(save.tools[t[0]]||0,99)});
+    save.prizes=[...new Set([...(save.prizes||[]),...EVENTS.map(e=>e.id)])];
+    persist();STORE.grant();
+    try{refreshLevel()}catch(_){}try{renderEvents()}catch(_){}try{renderGarage()}catch(_){}try{refreshLocks()}catch(_){}
+    toast('Owner unlocked: every car, course, event, paint and boost tool, max level and 1,000,000 credits.',7000);
+    vrMsg='OWNER UNLOCKED · EVERYTHING IS OPEN';vrMsgT=5;AU.tone(880,.25,'sine',.12);setTimeout(()=>AU.tone(1320,.3,'sine',.1),180);
+  }
+  function signOut(){delete save.owner;persist();st.status='idle';st.msg='Signed out. Your unlocked items stay in this game.';toast('Signed out.',3000);VRM.dirty=true}
+  setTimeout(()=>{const ab=$('acBtn');if(ab){ab.onclick=openBox;paint()}},0);
+  return{st,openBox,start,stop,pretty,signOut,get signedIn(){return !!save.owner},SITE};
+})();
+
 
 CBV=(()=>{
   const st={on:false,watch:false,ori:null,got:false,hold:false,boostT:0,downT:0,lock:null,fs:false,dragY:0,dragP:0,drag:null,prevFov:68,
