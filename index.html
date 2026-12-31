@@ -3081,12 +3081,19 @@ function renderGarage(){
    WebXR
    ========================================================= */
 let xrSupported=false;
-if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{xrSupported=ok;if(!ok)$('vrBtn').textContent=isTouch?'◉ VR · USE CARDBOARD':'◉ VR NOT DETECTED'}).catch(()=>{$('vrBtn').textContent='◉ VR NOT DETECTED'})}else $('vrBtn').textContent='◉ VR NOT DETECTED';
+if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{xrSupported=ok;if(!ok)$('vrBtn').textContent=isQuestBrowser?'◉ ENTER VR':isTouch?'◉ VR · USE CARDBOARD':'◉ VR NOT DETECTED'}).catch(()=>{$('vrBtn').textContent='◉ VR NOT DETECTED'})}else $('vrBtn').textContent='◉ VR NOT DETECTED';
 $('vrBtn').onclick=()=>enterVR(false);
-function enterVR(auto){
+async function enterVR(auto){
   AU.init();
+  // Ask the headset again at press time: the first check may not have answered yet.
+  if(navigator.xr&&!xrSupported){try{xrSupported=await navigator.xr.isSessionSupported('immersive-vr')}catch(_){}}
+  // A Meta Quest never falls back to phone Cardboard mode: it always tries real VR and shows why if VR is refused.
+  if(!xrSupported&&isQuestBrowser){
+    if(!navigator.xr){toast('VR isn’t available in this window. Open the game in Meta Quest Browser (or the Cruising USA VR app) and press ◉ ENTER VR.',8000);return}
+  }else{
   if((!navigator.xr||!xrSupported)&&isTouch){CBV.pick();return}
   if(!navigator.xr||!xrSupported){toast('No VR headset is available to this page. On a Meta Quest, open the game in Meta Quest Browser and press ENTER VR. Some embedded viewers block WebXR; hosting the page on its own site avoids that.',7000);return}
+  }
   try{if(renderer.xr.setFramebufferScaleFactor)renderer.xr.setFramebufferScaleFactor(gfxCine?1.4:gfxUltra?1.3:gfxLow||gfxBal?1:1.15)}catch(_){}
   navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']}).then(session=>{
     renderer.xr.setReferenceSpaceType('local');return renderer.xr.setSession(session).then(()=>{
@@ -3095,7 +3102,7 @@ function enterVR(auto){
       if(STORE.on||auto){if(state!=='title')toTitle();VRM.view='menu';VRM.dirty=true}else startRun();
       session.addEventListener('end',()=>{if(XRB.seatDirty){XRB.seatDirty=false;persist();renderVRSet()}vrHud.visible=false;vig.visible=false;scene.add(camera);player.cockpit.visible=false;player.body.visible=true;resize();camSnap=true;if(state==='play'||state==='countdown')pauseGame()});
     });
-  }).catch(err=>{if(!auto)toast('The headset could not start VR here: '+(err&&err.message?err.message:'unknown error')+'.',6000);else toast('Press ◉ VR to drive in your headset.',5000)});
+  }).catch(err=>{console.warn('WebXR requestSession failed',err);if(!auto)toast('The headset could not start VR here'+(isQuestBrowser&&!xrSupported?' (this window doesn’t allow VR: use Meta Quest Browser or the Cruising USA VR app)':'')+': '+(err&&err.message?err.message:'unknown error')+'.',9000);else toast('Press ◉ VR to drive in your headset.',5000)});
 }
 /* ---------- Meta Horizon Store edition (immersive app): free trial + Meta in-app purchase, and an in-headset menu.
    Store mode is on only when the page is opened with ?vr=1 (the immersive Store app's start address), so the
