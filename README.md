@@ -1,4 +1,4 @@
-# Cruising USA VR
+# Overdrive America
 
 A browser racing game built with Three.js and WebXR. Race one continuous cross-country highway through twelve American courses, from a Pacific Coast sunrise to the Alaskan aurora, on screen or in a VR headset.
 
