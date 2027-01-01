@@ -1,15 +1,15 @@
-# Cruising USA — YouTube upload details
+# Overdrive America — YouTube upload details
 
 **Title**
 ```
-Cruising USA — Race Coast to Coast in VR | Meta Quest, SideQuest & Browser
+Overdrive America — Race Coast to Coast in VR | Meta Quest, SideQuest & Browser
 ```
 
 **Description**
 ```
 One road. Twelve American worlds.
 
-Cruising USA is a cross-country VR driving game: race from the Pacific Coast through the Redwoods, the Mojave, Monument Valley, the Rockies, the Great Plains, Chicago, Appalachia, Miami, the Bayou and New York, all the way to the Alaskan aurora.
+Overdrive America is a cross-country VR driving game: race from the Pacific Coast through the Redwoods, the Mojave, Monument Valley, the Rockies, the Great Plains, Chicago, Appalachia, Miami, the Bayou and New York, all the way to the Alaskan aurora.
 
 🏁 Race seven rivals, cruise at your own pace, or take on short events with prizes
 🚗 Level up to unlock faster cars and upgrades
@@ -31,7 +31,7 @@ Music: original score made for this trailer.
 
 **Tags**
 ```
-Cruising USA, VR racing game, Meta Quest game, SideQuest, WebXR game, VR driving, road trip game, indie game, racing game, PenGame Publishing, Quest 3
+Overdrive America, VR racing game, Meta Quest game, SideQuest, WebXR game, VR driving, road trip game, indie game, racing game, PenGame Publishing, Quest 3
 ```
 
 **Category:** Gaming · **Audience:** Not made for kids (general audience) · **Thumbnail:** `CruisingUSA-YouTube-Thumbnail.jpg` (1280×720)
