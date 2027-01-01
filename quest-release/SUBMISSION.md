@@ -1,4 +1,4 @@
-# Cruising USA — Meta Horizon Store working draft
+# Overdrive America — Meta Horizon Store working draft
 
 SideQuest release: see [SIDEQUEST.md](SIDEQUEST.md) for the signed APK, listing text and media.
 

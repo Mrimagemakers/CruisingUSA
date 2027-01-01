@@ -1,6 +1,6 @@
-# Cruising USA on SideQuest
+# Overdrive America on SideQuest
 
-Everything needed to list and sideload Cruising USA through SideQuest.
+Everything needed to list and sideload Overdrive America through SideQuest.
 
 ## The package
 
@@ -35,7 +35,7 @@ The app opens without an address bar once the root site proves it owns the app. 
 1. Turn on Developer Mode for the headset in the Meta Horizon phone app (Menu → Devices → Headset settings → Developer mode).
 2. Connect the Quest to your computer with a USB-C cable, put the headset on and allow USB debugging.
 3. Open SideQuest on the computer, wait for the green dot (top left), then drag `CruisingUSA-Quest-1.0.1.apk` onto the SideQuest window.
-4. On the Quest open **Library → Unknown Sources → Cruising USA**.
+4. On the Quest open **Library → Unknown Sources → Overdrive America**.
 
 Check before listing: race start, steering, gas, brake, boost, pause, Enter VR, recenter (B), view change (Y), radio, the map (M or the controller's View button), and an Xbox/PlayStation controller if you have one.
 
@@ -43,12 +43,12 @@ Check before listing: race start, steering, gas, brake, boost, pause, Enter VR, 
 
 Create the app at https://sidequestvr.com → Developer → Add App, then fill in:
 
-**Name:** Cruising USA
+**Name:** Overdrive America
 
 **Summary:** Race coast to coast across 12 American worlds in VR: Pacific Coast to Alaska, with rivals, events, upgrades and live radio.
 
 **Description:**
-> One road. Twelve American worlds. Cruising USA is a cross-country driving game that runs from the Pacific Coast through the Redwoods, the Mojave, Monument Valley, the Rockies, the Great Plains, Chicago, Appalachia, Miami, the Bayou and New York, all the way to the Alaskan aurora.
+> One road. Twelve American worlds. Overdrive America is a cross-country driving game that runs from the Pacific Coast through the Redwoods, the Mojave, Monument Valley, the Rockies, the Great Plains, Chicago, Appalachia, Miami, the Bayou and New York, all the way to the Alaskan aurora.
 >
 > • Race seven rivals, cruise at your own pace, or take on short events with prizes
 > • Unlock faster cars and upgrades as your driver levels up
@@ -84,7 +84,7 @@ Create the app at https://sidequestvr.com → Developer → Add App, then fill i
 
 **App name**
 ```
-Cruising USA
+Overdrive America
 ```
 
 **Package name**
@@ -94,7 +94,7 @@ com.pengamepublishing.cruisingusa
 
 **Version / release notes**
 ```
-1.0.1 - First SideQuest release, with the new Cruising USA key art icon. 12 cross-country courses, races, cruise mode, events, car upgrades, Turn Up Radio, speedometer and maps, Touch controller and Xbox/PlayStation controller support.
+1.0.1 - First SideQuest release, with the new Overdrive America key art icon. 12 cross-country courses, races, cruise mode, events, car upgrades, Turn Up Radio, speedometer and maps, Touch controller and Xbox/PlayStation controller support.
 ```
 
 **Summary (short description)**
@@ -106,7 +106,7 @@ Race coast to coast across 12 American worlds in VR, from the Pacific Coast to t
 ```
 One road. Twelve American worlds.
 
-Cruising USA is a cross-country driving game that runs from the Pacific Coast through the Redwoods, the Mojave, Monument Valley, the Rockies, the Great Plains, Chicago, Appalachia, Miami, the Bayou and New York, all the way to the Alaskan aurora.
+Overdrive America is a cross-country driving game that runs from the Pacific Coast through the Redwoods, the Mojave, Monument Valley, the Rockies, the Great Plains, Chicago, Appalachia, Miami, the Bayou and New York, all the way to the Alaskan aurora.
 
 FEATURES
 - Race seven rivals, cruise at your own pace, or take on short events with prizes
